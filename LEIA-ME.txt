@@ -1,0 +1,15 @@
+HUB OPERACIONAL NOVAMIX
+
+Extraia o ZIP e publique TODOS os arquivos e pastas no mesmo repositório GitHub.
+O index.html da raiz é a página inicial do Hub. Mantenha checklist/, rupturas/ e icons/.
+Vercel: Application Preset Other; Root Directory ./; sem comando de build.
+Use hospedagem HTTPS. Para uso empresarial, escolha um plano que permita uso comercial.
+O botão Instalar aplicativo abre o diálogo nativo quando o navegador oferece essa função.
+No iPhone, use Compartilhar > Adicionar à Tela de Início. No Android, use Chrome.
+Os dados preenchidos e PDFs são processados localmente; nenhum banco de dados.
+Os formulários não salvam rascunhos de forma permanente. Ao voltar ao Hub, finalize antes o relatório.
+O cache inclui apenas arquivos estáticos. Para atualizar o cache em novas versões, altere CACHE no sw.js.
+O link publicado não possui autenticação. Não o trate como um portal privado.
+
+TESTE LOCAL: extraia todo o ZIP para uma pasta e abra o index.html da raiz. Não abra dentro do ZIP.
+A fonte Arial e a logo extraída da referência são locais. A instalação PWA e o compartilhamento nativo de arquivos exigem navegador compatível e endereço HTTPS (localhost também serve para testes).
