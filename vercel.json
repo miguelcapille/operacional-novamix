@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["gru1"],
+  "functions": {
+    "api/buscar-produtos.js": {
+      "includeFiles": "node_modules/ibm_db/**",
+      "maxDuration": 30
+    }
+  }
+}

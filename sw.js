@@ -1,6 +1,62 @@
-const CACHE='novamix-hub-v8-layout-mobile';
-const FILES=['./','./index.html','./checklist/index.html','./rupturas/index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./assets/theme.css','./assets/logo-novamix.png'];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('novamix-hub-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
-// Always prefer the current published pages; cache only static application files, never form data.
-self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin)return;const allowed=FILES.some(p=>new URL(p,self.registration.scope).href===r.url);if(!allowed)return;event.respondWith(fetch(r).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(c=>c.put(r,copy)));}return response;}).catch(()=>caches.match(r).then(c=>c||Response.error())));});
+// Service worker: permite abrir o app sem internet. Nunca guarda dados dos formulários.
+// Ao publicar uma versão nova, mude o nome do CACHE. Ao criar um arquivo, inclua em FILES.
+const CACHE = 'novamix-hub-v11-busca-no-servidor';
+const FILES = [
+  './',
+  './index.html',
+  './checklist/index.html',
+  './rupturas/index.html',
+  './manifest.webmanifest',
+  './assets/css/base.css',
+  './assets/css/inicio.css',
+  './assets/css/formulario.css',
+  './assets/css/checklist.css',
+  './assets/css/rupturas.css',
+  './assets/img/logo-novamix.png',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './js/inicio.js',
+  './js/comum/utils.js',
+  './js/comum/pdf.js',
+  './js/comum/logo-pdf.js',
+  './js/comum/resultado.js',
+  './js/checklist/main.js',
+  './js/checklist/perguntas.js',
+  './js/checklist/pdf.js',
+  './js/rupturas/main.js',
+  './js/rupturas/lista.js',
+  './js/rupturas/busca.js',
+  './js/rupturas/pdf.js',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+// Apaga os caches de versões anteriores.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((nomes) => Promise.all(nomes.filter((n) => n.startsWith('novamix-hub-') && n !== CACHE).map((n) => caches.delete(n))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Busca sempre a versão publicada; o cache só é usado quando não há internet.
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  if (!FILES.some((f) => new URL(f, self.registration.scope).href === request.url)) return;
+
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
+          const copia = response.clone();
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copia)));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request).then((salvo) => salvo || Response.error())),
+  );
+});

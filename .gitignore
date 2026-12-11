@@ -1,0 +1,28 @@
+# Senhas, chaves e configurações locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+produtos.js
+# Arquivos do assistente de IA
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# Relatórios gerados (têm nomes de funcionários)
+*.pdf
+
+# Dependências, logs e temporários
+node_modules/
+*.log
+*.tmp
+*.zip
+
+# Sistema operacional, editores e hospedagem
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.vercel/

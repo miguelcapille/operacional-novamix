@@ -1,0 +1,21 @@
+/* Páginas com formulário (checklist e rupturas). */
+main { max-width: 820px; margin: 0 auto; padding: 18px 14px 40px; }
+.card { padding: 26px; }
+.logo-wrap { margin: 2px 0 20px; }
+.logo-wrap img { width: 108px; }
+.hub-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; color: var(--teal-dark); font-weight: 800; text-decoration: none; }
+
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.field { margin: 12px 0; }
+.field > label { display: block; margin-bottom: 7px; color: var(--label); font-size: 14px; font-weight: 700; }
+input[type=text], input[type=date], select, textarea { width: 100%; padding: 12px 14px; background: #eef2f6; border: 1.5px solid #9ab2b8; border-radius: 12px; color: var(--text); }
+
+/* Painel "PDF pronto" */
+button.share { background: var(--teal-deep); }
+#result button + button { margin-top: 9px; }
+
+@media (max-width: 560px) {
+  main { padding: 12px 10px 30px; }
+  .card { padding: 14px; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+}

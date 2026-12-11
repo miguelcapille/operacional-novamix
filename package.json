@@ -1,0 +1,11 @@
+{
+  "name": "operacional-novamix",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "ibm_db": "^4.0.1"
+  }
+}

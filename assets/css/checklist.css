@@ -1,0 +1,24 @@
+textarea { min-height: 84px; padding-top: 12px; resize: vertical; }
+
+/* Perguntas com opções Sim / Não */
+fieldset { min-width: 0; margin: 0; padding: 14px 0; border: 0; border-bottom: 1px solid #e7edf0; }
+legend { display: block; float: left; width: 100%; margin: 0 0 9px; color: var(--label); font-size: 14px; font-weight: 700; line-height: 1.4; }
+legend + * { clear: both; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts label { position: relative; flex: 1; min-width: 100px; cursor: pointer; }
+.opts input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: auto; margin: 0; opacity: 0; }
+.opts span { display: block; padding: 10px 6px; background: #fff; border: 1px solid #becbd3; border-radius: 10px; font-size: 14px; font-weight: 700; text-align: center; }
+.opts input:checked + span { background: #f1f7f7; border-color: var(--teal-dark); color: var(--teal-dark); }
+.opts input[value="Sim"]:checked + span { background: #e8f6ee; border-color: var(--success); color: #155b35; }
+.opts input[value="Não"]:checked + span { background: #fce9e7; border-color: var(--danger); color: #8f2a20; }
+.opts input:focus-visible + span { outline: 2px solid var(--teal-deep); outline-offset: 2px; }
+
+/* Barra de progresso fixa no topo */
+.progress { position: sticky; top: 0; z-index: 2; padding: 10px 0; background: #fff; }
+.progress p { margin: 5px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.track { height: 9px; overflow: hidden; background: #d6e0e2; border-radius: 999px; }
+.bar { width: 0; height: 100%; background: linear-gradient(90deg, var(--orange), var(--teal)); transition: width .15s; }
+
+@media (max-width: 560px) {
+  .opts label { min-width: 70px; }
+}
