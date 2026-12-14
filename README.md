@@ -57,7 +57,7 @@ O app chama `/api/buscar-produtos?q=arroz`, e a função consulta o CISS. Um pro
 
 ## Publicação
 
-Na Vercel: Application Preset *Other*, Root Directory `./`, sem comando de build no painel. O `vercel.json` já define um, que copia para junto do driver do banco as bibliotecas que a Vercel não traz (sem elas a busca dá erro 500).
+Na Vercel: Application Preset *Other*, Root Directory `./`, sem comando de build no painel. O `vercel.json` já define um, que copia para a pasta `lib` as bibliotecas que a Vercel não traz (sem elas a busca dá erro 500).
 
 Em Settings > Environment Variables, crie `CISS_DATABASE_URL` com a conexão do CISS. Depois de publicar, teste `/api/buscar-produtos?q=acucar` no endereço do site. Se der erro, o motivo aparece em Logs, no painel da Vercel.
 
