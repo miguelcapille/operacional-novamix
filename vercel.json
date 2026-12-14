@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["gru1"],
   "outputDirectory": ".",
-  "buildCommand": "dnf install -y libxcrypt-compat libxml2 && mkdir -p lib && cp -L /usr/lib64/libcrypt.so.1 /usr/lib64/libxml2.so.2 lib/",
+  "buildCommand": "dnf install -y libxcrypt-compat libxml2 pam audit-libs libcap-ng && mkdir -p lib && cd /usr/lib64 && cp -L libcrypt.so.1 libxml2.so.2 libpam.so.0 libaudit.so.1 libcap-ng.so.0 $OLDPWD/lib/",
   "functions": {
     "api/buscar-produtos.js": {
       "includeFiles": "{lib,node_modules/ibm_db}/**",
