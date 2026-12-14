@@ -3,14 +3,58 @@ import { mostrarResultado, esconderResultado } from '../comum/resultado.js';
 import { adicionarProduto, preencherLista, atualizarLista, valoresDigitados, produtosPreenchidos, focarPrimeiroProduto } from './lista.js';
 import { gerarPdfRupturas } from './pdf.js';
 
-// O que foi digitado em cada categoria fica guardado enquanto a página estiver aberta.
+const CHAVE_RASCUNHOS = 'rupturas.rascunhos';
+const CATEGORIAS = ['Alimentos', 'Não alimentos'];
 const rascunhos = new Map();
 let categoria = null;
+
+function rascunhoValido(rascunho) {
+  return rascunho
+    && typeof rascunho.loja === 'string'
+    && typeof rascunho.responsavel === 'string'
+    && typeof rascunho.data === 'string'
+    && Array.isArray(rascunho.produtos)
+    && rascunho.produtos.every((produto) => typeof produto === 'string');
+}
+
+function restaurarRascunhos() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_RASCUNHOS) ?? '{}');
+    if (!salvo || typeof salvo !== 'object' || Array.isArray(salvo)) {
+      throw new TypeError('Dados de rascunho inválidos.');
+    }
+    CATEGORIAS.forEach((nome) => {
+      if (rascunhoValido(salvo[nome])) rascunhos.set(nome, salvo[nome]);
+    });
+  } catch (erro) {
+    console.error('Não foi possível restaurar os rascunhos de rupturas.', erro);
+  }
+}
+
+function capturarRascunho() {
+  return {
+    loja: $('loja').value,
+    responsavel: $('responsavel').value,
+    data: $('data').value,
+    produtos: valoresDigitados(),
+  };
+}
+
+function salvarRascunho() {
+  if (!categoria) return;
+  rascunhos.set(categoria, capturarRascunho());
+  try {
+    localStorage.setItem(CHAVE_RASCUNHOS, JSON.stringify(Object.fromEntries(rascunhos)));
+  } catch (erro) {
+    console.error('Não foi possível salvar os rascunhos de rupturas.', erro);
+  }
+}
 
 function aoMudar() {
   esconderResultado();
   $('error').hidden = true;
   atualizarLista();
+  salvarRascunho();
 }
 
 function mostrarTela(idDaTela) {
@@ -32,12 +76,7 @@ function abrirLista(nova) {
 }
 
 function voltarAoMenu() {
-  rascunhos.set(categoria, {
-    loja: $('loja').value,
-    responsavel: $('responsavel').value,
-    data: $('data').value,
-    produtos: valoresDigitados(),
-  });
+  salvarRascunho();
   mostrarTela('menu');
 }
 
@@ -73,3 +112,6 @@ $('add').addEventListener('click', () => {
 $('form').addEventListener('input', aoMudar);
 $('form').addEventListener('change', aoMudar);
 $('form').addEventListener('submit', enviar);
+window.addEventListener('pagehide', salvarRascunho);
+
+restaurarRascunhos();
