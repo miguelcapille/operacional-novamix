@@ -4,9 +4,14 @@ import ibmdb from 'ibm_db';
 // O CISS grava os textos em Windows-1252 e o driver lê como UTF-8 (quebra os acentos),
 // por isso eles vêm em hexadecimal e são convertidos aqui.
 const SQL = `
-  SELECT PG.IDSUBPRODUTO AS CODIGO, HEX(P.DESCRCOMPRODUTO) AS NOME, HEX(PG.SUBDESCRICAO) AS VARIACAO
+  SELECT PG.IDSUBPRODUTO AS CODIGO, HEX(P.DESCRCOMPRODUTO) AS NOME, HEX(PG.SUBDESCRICAO) AS VARIACAO,
+         I.DSCODIMAGEM AS IMAGEM
   FROM DBA.PRODUTO_GRADE PG
   INNER JOIN DBA.PRODUTO P ON P.IDPRODUTO = PG.IDPRODUTO
+  LEFT JOIN ECOMMERCE.PRODUTO_IMAGEM_ECOMMERCE I
+    ON I.IDSUBPRODUTO = PG.IDSUBPRODUTO
+   AND I.FLAGIMAGEMPADRAO = 1
+   AND I.DSCODIMAGEM LIKE 'http%'
   WHERE PG.FLAGINATIVO = 'F'
   ORDER BY P.DESCRCOMPRODUTO, PG.SUBDESCRICAO`;
 
@@ -27,7 +32,7 @@ async function carregarCatalogo() {
     const linhas = await conexao.query(SQL);
     return linhas.map((l) => {
       const nome = `${texto(l.NOME)} ${texto(l.VARIACAO)}`.replace(/\s+/g, ' ').trim();
-      return { codigo: l.CODIGO, nome, chave: normalizar(`${l.CODIGO} - ${nome}`) };
+      return { codigo: l.CODIGO, nome, imagem: l.IMAGEM ? String(l.IMAGEM).trim() : null, chave: normalizar(`${l.CODIGO} - ${nome}`) };
     });
   } finally {
     await conexao.close();
@@ -56,5 +61,5 @@ export async function buscarProdutos(termo) {
     .filter((p) => palavras.every((palavra) => p.chave.includes(palavra)))
     .sort((a, b) => b.chave.startsWith(busca) - a.chave.startsWith(busca))
     .slice(0, 30)
-    .map(({ codigo, nome }) => ({ codigo, nome }));
+    .map(({ codigo, nome, imagem }) => ({ codigo, nome, imagem }));
 }

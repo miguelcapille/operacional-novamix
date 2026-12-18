@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#007d80">
+  <title>NovaMix | Validades cadastradas</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/formulario.css">
+  <link rel="stylesheet" href="../assets/css/validade.css">
+  <script type="module" src="../js/validade/validades.js"></script>
+</head>
+<body class="validades-page">
+  <main>
+    <a class="hub-back" href="index.html">← Novo cadastro</a>
+    <div class="card">
+      <div class="logo-wrap"><img src="../assets/img/logo-novamix.png" alt="NovaMix"></div>
+      <h1 class="hero-title">Validades cadastradas</h1>
+
+      <section class="section">
+        <div class="filter-head">
+          <button id="limpar" class="secondary limpar" type="button">Remover tudo</button>
+        </div>
+        <div class="field">
+          <label for="filtroData">Validade exata</label>
+          <div class="data-br">
+            <input id="filtroData" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10">
+            <button id="abrirCalendario" type="button" aria-label="Abrir calendário">▦</button>
+          </div>
+          <div id="calendarioFiltro" class="calendario" hidden></div>
+        </div>
+        <div class="field">
+          <label for="filtroOrdem">Filtro</label>
+          <div class="dropdown-filtro" id="dropdownFiltro">
+            <button id="filtroOrdem" class="dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span id="filtroTexto">Selecione</span>
+              <span aria-hidden="true">⌄</span>
+            </button>
+            <div id="filtroOpcoes" class="dropdown-opcoes" role="listbox" hidden>
+              <button type="button" data-ordem="proximas">Mais próximas do vencimento</button>
+              <button type="button" data-ordem="distantes">Mais distantes do vencimento</button>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="dot red"></i> Até 5 dias / vencido</span>
+          <span><i class="dot yellow"></i> 6 a 10 dias</span>
+          <span><i class="dot green"></i> 11 dias ou mais</span>
+        </div>
+        <div id="lista" class="lista-validades"></div>
+      </section>
+
+      <section class="section pdf-section">
+        <button id="gerarPdf" type="button">Gerar PDF da listagem</button>
+      </section>
+
+      <div class="confirmacao" id="confirmacao" hidden>
+        <div class="confirmacao-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmacaoTitulo">
+          <h2 id="confirmacaoTitulo">Excluir item</h2>
+          <p>Você deseja excluir esse item?</p>
+          <div class="confirmacao-acoes">
+            <button id="confirmarExcluir" type="button">Sim</button>
+            <button id="cancelarExcluir" class="secondary" type="button">Não</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="confirmacao cadastro-confirmacao" id="confirmacaoRemocao" hidden>
+        <div class="confirmacao-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmacaoRemocaoTitulo">
+          <h2 id="confirmacaoRemocaoTitulo">Itens removidos com sucesso</h2>
+        </div>
+      </div>
+
+      <div class="imagem-modal" id="imagemModal" hidden>
+        <button id="fecharImagem" type="button" aria-label="Fechar imagem ampliada">×</button>
+        <img id="imagemAmpliada" alt="Imagem ampliada do produto">
+      </div>
+
+      <section class="section" id="result" hidden>
+        <h2>PDF pronto</h2>
+        <p id="filename" class="muted"></p>
+        <button class="share" id="share" type="button">Compartilhar PDF pelo WhatsApp</button>
+        <button class="secondary" id="download" type="button">Baixar PDF</button>
+        <p class="muted" id="message" role="status"></p>
+      </section>
+    </div>
+    <footer>NovaMix · Gestão de validade</footer>
+  </main>
+</body>
+</html>

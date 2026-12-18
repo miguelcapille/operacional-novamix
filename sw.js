@@ -1,6 +1,6 @@
 // Service worker: permite abrir o app sem internet. Nunca guarda dados dos formulários.
 // Ao publicar uma versão nova, mude o nome do CACHE. Ao criar um arquivo, inclua em FILES.
-const CACHE = 'novamix-hub-v12-checklist-localstorage';
+const CACHE = 'novamix-hub-v14-validade';
 const FILES = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const FILES = [
   './assets/css/formulario.css',
   './assets/css/checklist.css',
   './assets/css/rupturas.css',
+  './assets/css/validade.css',
   './assets/img/logo-novamix.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -27,6 +28,13 @@ const FILES = [
   './js/rupturas/lista.js',
   './js/rupturas/busca.js',
   './js/rupturas/pdf.js',
+  './validade/index.html',
+  './validade/validades.html',
+  './js/validade/main.js',
+  './js/validade/validades.js',
+  './js/validade/busca.js',
+  './js/validade/pdf.js',
+  './js/validade/calendario.js',
 ];
 
 self.addEventListener('install', (event) => {

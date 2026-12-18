@@ -1,0 +1,114 @@
+.hero-title{font-size:28px}
+.hero-sub{font-size:14px}
+.section h2{font-size:17px}
+.validades-page .hero-title{font-size:25px}
+.validades-page .logo-wrap img{width:96px}
+.validades-page .filter-head .limpar{font-size:12px}
+.validades-page .field>label{font-size:12px}
+.field>label{font-size:13px}
+.field input,.field select,.field textarea{font-size:14px}
+button,.validade-link{font-size:14px}
+.product-field{position:relative}
+#quantidade{width:100%;min-height:46px;padding:12px 14px;background:#eef2f6;border:1.5px solid #9ab2b8;border-radius:12px;color:var(--text)}
+#quantidade:focus{border-color:var(--teal);outline:3px solid rgba(14,139,141,.16)}
+.suggestions{position:absolute;z-index:20;left:0;right:0;top:76px;max-height:220px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 20px rgba(24,51,58,.16)}
+.suggestions:empty{display:none}
+.suggestions button{width:100%;min-height:46px;padding:10px 12px;background:#fff;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--text);font-size:13px;font-weight:600;text-align:left}
+.suggestions p{margin:0;padding:10px 12px;color:var(--muted);font-size:13px}
+.validade-link{display:inline-flex;justify-content:center;align-items:center;min-height:46px;margin-top:12px;padding:10px 14px;background:#e7eef0;color:var(--teal-dark);border:1px solid var(--line);border-radius:12px;font-weight:800;text-decoration:none}
+.hub-back{min-height:38px;padding:8px 10px;font-size:13px}
+.validade-page .hero-title{font-size:22px}
+.validade-page .hero-sub{font-size:13px}
+.validades-page .hero-title{font-size:21px}
+.validades-page .logo-wrap img{width:92px}
+.data-br{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;align-items:center}
+.data-br input[type=text]{width:100%}
+.data-br input[type=date]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.data-br button{width:46px;height:46px;min-height:46px;padding:0;background:#eef2f6;color:var(--teal-dark);border:1.5px solid #9ab2b8;border-radius:50%;font-size:18px}
+.data-br button:hover{border-color:var(--teal)}
+.calendario{width:280px;max-width:100%;margin-top:8px;padding:12px;background:#fff;border:1px solid #9ab2b8;border-radius:16px;box-shadow:0 8px 20px rgba(24,51,58,.16)}
+.calendario[hidden]{display:none}
+.calendario-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calendario-topo button{width:34px;height:34px;min-height:34px;padding:0;background:#eef2f6;border:0;border-radius:10px;color:var(--teal-dark)}
+.calendario-mes{font-weight:800;color:var(--teal-dark)}
+.calendario-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.calendario-dias button{width:34px;height:34px;min-height:34px;padding:0;background:#fff;border:0;border-radius:10px;color:var(--text);font-size:12px}
+.calendario-dias button:hover,.calendario-dias button.selecionado{background:#087b7e;color:#fff}
+.calendario-dias .fora{color:#9aa8ad}
+.confirmacao{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(24,51,58,.45)}
+.confirmacao[hidden]{display:none}
+.confirmacao-dialog{width:min(360px,100%);padding:24px 20px;background:#fff;border-radius:16px;box-shadow:0 12px 35px rgba(24,51,58,.25);text-align:center}
+.confirmacao-dialog h2{margin:0;color:var(--teal-dark);font-size:15px}
+.confirmacao-dialog p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.confirmacao-acoes{display:grid}
+.confirmacao-acoes button{width:100%;min-height:42px;font-size:14px}
+.cadastro-confirmacao .confirmacao-dialog{width:min(360px,100%)!important;padding:24px 20px!important}
+.cadastro-confirmacao .confirmacao-dialog h2{font-size:15px!important}
+.cadastro-acoes{display:flex;flex-direction:column;align-items:center}
+.cadastro-acoes button{width:min(520px,100%)}
+.cadastro-acoes .validade-link{width:min(520px,100%)}
+#filtroOrdem{width:100%;min-height:46px;padding:10px 42px 10px 14px;background:#eef2f6;border:1.5px solid #9ab2b8;border-radius:12px;color:var(--text)}
+#filtroOrdem:focus{border-color:var(--teal);outline:3px solid rgba(14,139,141,.16)}
+.dropdown-filtro{position:relative}
+.dropdown-trigger{display:flex!important;justify-content:space-between!important;align-items:center;width:100%;min-height:46px;padding:10px 14px;background:#eef2f6;color:var(--text);border:1.5px solid #9ab2b8;border-radius:12px;text-align:left}
+.dropdown-trigger:focus{border-color:var(--teal);outline:3px solid rgba(14,139,141,.16)}
+.dropdown-opcoes{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:100%;padding:5px;background:#fff;border:1px solid #9ab2b8;border-radius:12px;box-shadow:0 8px 20px rgba(24,51,58,.16);overflow:hidden}
+.dropdown-opcoes[hidden]{display:none}
+.dropdown-opcoes button{display:block;width:100%;min-height:40px;padding:8px 10px;background:#fff;color:var(--text);border:0;border-radius:8px;text-align:left;font-size:14px;font-weight:600}
+.dropdown-opcoes button:hover{background:#eef2f6}
+.pdf-section{text-align:center}
+.pdf-section button{width:min(320px,100%);min-height:46px;margin:0 auto;padding:10px 14px;font-size:15px}
+.pdf-section .muted{text-align:center}
+@media(max-width:560px){
+  .hero-title{font-size:24px}
+  .validade-page .hero-title{font-size:21px}
+  .validades-page .hero-title{font-size:20px}
+  .hero-sub{font-size:12px}
+  .section h2{font-size:16px}
+  .field>label{font-size:12px}
+  .field input,.field select,.field textarea{font-size:13px}
+  button,.validade-link{font-size:13px}
+  .registro strong{font-size:13px}
+  .registro small{font-size:11px}
+  .legend{font-size:11px}
+  .dropdown-opcoes button{font-size:13px}
+  .registro{grid-template-columns:minmax(0,1fr) 64px auto;gap:6px 8px}
+  .produto-imagem{width:64px;height:64px}
+}
+.filter-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.filter-head h2{margin:0}
+.limpar{width:auto;min-height:38px;padding:8px 10px}
+.limpar{background:#e7eef0;color:var(--teal-dark)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0;color:var(--muted);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.red{background:#d64545}.dot.yellow{background:#e5ad18}.dot.green{background:#1e8e53}
+.lista-validades{display:grid;gap:8px}
+.registro{display:grid;grid-template-columns:minmax(0,1fr) 78px auto;gap:8px 10px;padding:12px;border:1px solid var(--line);border-left-width:6px;border-radius:12px;background:#fff}
+.registro.red{border-left-color:#d64545}.registro.yellow{border-left-color:#e5ad18}.registro.green{border-left-color:#1e8e53}
+.produto-imagem{grid-column:2;grid-row:1;display:grid;place-items:center;width:78px;height:78px;padding:3px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.produto-imagem img{width:100%;height:100%;object-fit:contain}
+.produto-imagem.sem-imagem{background:#eef2f6}
+.imagem-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgba(24,51,58,.72)}
+.imagem-modal[hidden]{display:none}
+.imagem-modal img{width:min(520px,86vw);height:min(68vh,520px);object-fit:contain;padding:14px;background:#fff;border-radius:12px;image-rendering:auto}
+.imagem-modal button{position:absolute;top:16px;right:16px;width:42px;height:42px;min-height:42px;padding:0;background:#fff;color:#b64237;border:0;border-radius:50%;font-size:24px}
+.registro strong{color:var(--teal-dark);font-size:14px}
+.registro small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+.registro-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding-top:2px}
+.registro-remocao{display:flex;align-items:center;gap:6px}
+.registro-actions button{width:auto;min-height:38px;padding:7px 10px;background:#e7eef0;color:var(--teal-dark);font-size:12px;border-radius:10px}
+.registro-selecao{display:none;grid-column:3;grid-row:1;align-items:center;justify-content:flex-end}
+.registro-selecao.visivel{display:flex}
+.registro-selecao input{width:18px;height:18px;min-height:auto}
+.registro.modo-remocao .registro-actions{display:none}
+.registro{position:relative}
+.excluir-item{position:absolute;top:-8px;right:-8px;display:grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;background:#fff;color:#b64237;border:1px solid #d7dfe2;border-radius:50%;box-shadow:0 2px 8px rgba(24,51,58,.16);font-size:18px;line-height:1}
+.confirmacao{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(24,51,58,.45)}
+.confirmacao[hidden]{display:none}
+.confirmacao-dialog{width:min(360px,100%);padding:20px;background:#fff;border-radius:18px;box-shadow:0 12px 35px rgba(24,51,58,.25)}
+.confirmacao-dialog h2{margin:0 0 8px;color:var(--teal-dark);font-size:20px}
+.confirmacao-dialog p{margin:0 0 16px;color:var(--muted)}
+.confirmacao-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vazio{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:560px){.filter-head{align-items:flex-start}.limpar{font-size:12px}}

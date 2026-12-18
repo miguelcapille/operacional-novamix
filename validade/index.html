@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#007d80">
+  <title>NovaMix | Gestão de validade</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/formulario.css">
+  <link rel="stylesheet" href="../assets/css/validade.css">
+  <script type="module" src="../js/validade/main.js"></script>
+</head>
+<body class="validade-page">
+  <main>
+    <a class="hub-back" href="../index.html">← Voltar ao Hub</a>
+    <div class="card">
+      <div class="logo-wrap"><img src="../assets/img/logo-novamix.png" alt="NovaMix"></div>
+      <h1 class="hero-title">Gestão de validade</h1>
+      <p class="hero-sub">Cadastro e controle de validades dos produtos.</p>
+
+      <section class="section">
+        <h2>Novo registro</h2>
+        <form id="cadastro">
+          <div class="field product-field">
+            <label for="produto">Produto *</label>
+            <input id="produto" type="text" autocomplete="off" placeholder="Buscar por nome ou código" required>
+            <div id="sugestoes" class="suggestions"></div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="validade">Validade *</label>
+              <div class="data-br cadastro-data">
+                <input id="validade" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" required>
+                <input id="validadeCalendario" type="hidden">
+                <button id="abrirValidadeCalendario" type="button" aria-label="Abrir calendário">▦</button>
+              </div>
+              <div id="calendarioValidade" class="calendario" hidden></div>
+            </div>
+            <div class="field">
+              <label for="quantidade">Quantidade</label>
+              <input id="quantidade" type="number" min="1" step="1" value="1">
+            </div>
+          </div>
+          <p class="error" id="erro" role="alert" hidden></p>
+          <div class="cadastro-acoes">
+            <button type="submit">Adicionar registro</button>
+            <a class="validade-link" href="validades.html">Ver validades cadastradas</a>
+          </div>
+        </form>
+      </section>
+    </div>
+    <div class="confirmacao cadastro-confirmacao" id="confirmacaoCadastro" hidden>
+      <div class="confirmacao-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmacaoCadastroTitulo">
+        <h2 id="confirmacaoCadastroTitulo">Registro adicionado</h2>
+      </div>
+    </div>
+    <footer>NovaMix · Gestão de validade</footer>
+  </main>
+</body>
+</html>
