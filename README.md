@@ -65,5 +65,5 @@ No iPhone, use Compartilhar > Adicionar à Tela de Início. No Android, use o Ch
 
 ## Privacidade
 
-- O que é preenchido fica no aparelho: os rascunhos das rupturas são mantidos no armazenamento local do navegador. Só o texto digitado na busca de produtos vai para o servidor.
+- O que é preenchido fica no aparelho: os rascunhos do checklist e das rupturas são mantidos no armazenamento local do navegador. Só o texto digitado na busca de produtos vai para o servidor.
 - O link publicado **não tem senha**. Qualquer pessoa com o endereço abre o app e vê os códigos e nomes dos produtos.

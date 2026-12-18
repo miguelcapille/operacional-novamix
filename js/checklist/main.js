@@ -3,6 +3,7 @@ import { mostrarResultado, esconderResultado } from '../comum/resultado.js';
 import { SECOES } from './perguntas.js';
 import { gerarPdfChecklist } from './pdf.js';
 
+const CHAVE_RASCUNHO = 'checklist.rascunho';
 const totalDePerguntas = SECOES.reduce((n, s) => n + s.perguntas.length, 0);
 const copiar = (idDoModelo) => $(idDoModelo).content.firstElementChild.cloneNode(true);
 
@@ -29,6 +30,58 @@ function atualizarProgresso() {
   $('bar').style.width = `${(100 * respondidas) / totalDePerguntas}%`;
 }
 
+function capturarRascunho() {
+  const respostas = {};
+  $('form').querySelectorAll('input[type=radio]:checked').forEach((opcao) => {
+    respostas[opcao.name] = opcao.value;
+  });
+  return {
+    loja: $('loja').value,
+    responsavel: $('responsavel').value,
+    data: $('data').value,
+    nivel: $('nivel').value,
+    pendencias: $('pendencias').value,
+    assinatura: $('assinatura').value,
+    respostas,
+    observacoes: SECOES.map((_, i) => $(`obs${i}`).value),
+  };
+}
+
+function salvarRascunho() {
+  try {
+    localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(capturarRascunho()));
+  } catch (erro) {
+    console.error('Não foi possível salvar o rascunho do checklist.', erro);
+  }
+}
+
+function restaurarRascunho() {
+  try {
+    const rascunho = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? 'null');
+    if (!rascunho || typeof rascunho !== 'object') return;
+    $('loja').value = typeof rascunho.loja === 'string' ? rascunho.loja : '';
+    $('responsavel').value = typeof rascunho.responsavel === 'string' ? rascunho.responsavel : '';
+    $('data').value = typeof rascunho.data === 'string' && rascunho.data ? rascunho.data : hojeISO();
+    $('nivel').value = typeof rascunho.nivel === 'string' ? rascunho.nivel : '';
+    $('pendencias').value = typeof rascunho.pendencias === 'string' ? rascunho.pendencias : '';
+    $('assinatura').value = typeof rascunho.assinatura === 'string' ? rascunho.assinatura : '';
+
+    if (rascunho.respostas && typeof rascunho.respostas === 'object') {
+      Object.entries(rascunho.respostas).forEach(([nome, valor]) => {
+        const opcao = $('form').querySelector(`input[name="${nome}"][value="${valor}"]`);
+        if (opcao) opcao.checked = true;
+      });
+    }
+    if (Array.isArray(rascunho.observacoes)) {
+      rascunho.observacoes.forEach((texto, i) => {
+        if (typeof texto === 'string' && $(`obs${i}`)) $(`obs${i}`).value = texto;
+      });
+    }
+  } catch (erro) {
+    console.error('Não foi possível restaurar o rascunho do checklist.', erro);
+  }
+}
+
 function lerFormulario() {
   const respostas = new FormData($('form'));
   const valor = (id) => $(id).value.trim();
@@ -49,15 +102,21 @@ function lerFormulario() {
 
 $('sections').append(...SECOES.map(montarSecao));
 $('data').value = hojeISO();
+restaurarRascunho();
+atualizarProgresso();
 
 $('form').addEventListener('input', () => {
   atualizarProgresso();
   esconderResultado();
+  salvarRascunho();
 });
+$('form').addEventListener('change', salvarRascunho);
+window.addEventListener('pagehide', salvarRascunho);
 
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
   if (!textosPreenchidos('loja', 'responsavel', 'assinatura')) return;
+  salvarRascunho();
   const dados = lerFormulario();
   const nome = `Checklist-${paraNomeDeArquivo(dados.loja)}-${$('data').value}.pdf`;
   mostrarResultado(nome, () => gerarPdfChecklist(dados));

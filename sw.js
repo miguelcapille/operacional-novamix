@@ -1,6 +1,6 @@
 // Service worker: permite abrir o app sem internet. Nunca guarda dados dos formulários.
 // Ao publicar uma versão nova, mude o nome do CACHE. Ao criar um arquivo, inclua em FILES.
-const CACHE = 'novamix-hub-v11-busca-no-servidor';
+const CACHE = 'novamix-hub-v12-checklist-localstorage';
 const FILES = [
   './',
   './index.html',
