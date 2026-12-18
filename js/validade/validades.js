@@ -1,6 +1,6 @@
 import { $, hojeISO } from '../comum/utils.js';
 import { mostrarResultado, esconderResultado } from '../comum/resultado.js';
-import { gerarPdfQualidade } from './pdf.js';
+import { gerarPdfValidades } from './pdf.js';
 import { ligarCalendario, isoDaBR } from './calendario.js';
 
 const CHAVE = 'qualidade.validades';
@@ -154,7 +154,7 @@ $('gerarPdf').addEventListener('click', () => {
   const itens = filtrados();
   if (!itens.length) { alert('Não há registros para gerar o PDF.'); return; }
   const filtro = isoDaBR($('filtroData').value);
-  mostrarResultado(`Qualidade-Validades-${filtro || 'todos'}.pdf`, () => gerarPdfQualidade(itens));
+  mostrarResultado(`Validades-${filtro || 'todos'}.pdf`, () => gerarPdfValidades(itens));
 });
 
 carregar();

@@ -19,9 +19,9 @@ function classificacao(validade) {
   return 'Verde';
 }
 
-export function gerarPdfQualidade(registros) {
+export function gerarPdfValidades(registros) {
   const pdf = new DocumentoPdf({
-    titulo: 'GESTÃO DE QUALIDADE',
+    titulo: 'GESTÃO DE VALIDADE',
     subtitulo: 'Controle de validades',
     rodape: 'Uso interno - Controle de validades',
     alturaCabecalho: 78,
