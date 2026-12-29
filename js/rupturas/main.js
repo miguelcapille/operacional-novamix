@@ -1,6 +1,6 @@
 import { $, hojeISO, dataBR, paraNomeDeArquivo, textosPreenchidos } from '../comum/utils.js';
 import { mostrarResultado, esconderResultado } from '../comum/resultado.js';
-import { adicionarProduto, preencherLista, atualizarLista, valoresDigitados, produtosPreenchidos, focarPrimeiroProduto } from './lista.js';
+import { adicionarProduto, preencherLista, atualizarLista, valoresComFornecedor, produtosPreenchidos, focarPrimeiroProduto } from './lista.js';
 import { gerarPdfRupturas } from './pdf.js';
 
 const CHAVE_RASCUNHOS = 'rupturas.rascunhos';
@@ -14,7 +14,8 @@ function rascunhoValido(rascunho) {
     && typeof rascunho.responsavel === 'string'
     && typeof rascunho.data === 'string'
     && Array.isArray(rascunho.produtos)
-    && rascunho.produtos.every((produto) => typeof produto === 'string');
+    && rascunho.produtos.every((produto) => typeof produto === 'string'
+      || (produto && typeof produto.nome === 'string' && typeof produto.fornecedor === 'string'));
 }
 
 function restaurarRascunhos() {
@@ -36,7 +37,7 @@ function capturarRascunho() {
     loja: $('loja').value,
     responsavel: $('responsavel').value,
     data: $('data').value,
-    produtos: valoresDigitados(),
+    produtos: valoresComFornecedor(),
   };
 }
 

@@ -4,7 +4,7 @@ async function buscarProdutos(termo, signal) {
   const resposta = await fetch(`/api/buscar-produtos?q=${encodeURIComponent(termo)}`, { signal });
   if (!resposta.ok) throw new Error(`A busca respondeu ${resposta.status}`);
   const produtos = await resposta.json();
-  return produtos.map((p) => `${p.codigo} - ${p.nome}`);
+  return produtos;
 }
 
 // Mostra sugestões em "lista" enquanto a pessoa digita em "input".
@@ -17,15 +17,16 @@ export function ligarBusca(input, lista, aoEscolher) {
     pedido?.abort();
   }
 
-  function opcao(texto) {
+  function opcao(produto) {
     const botao = document.createElement('button');
     botao.type = 'button';
-    botao.textContent = texto;
+    botao.textContent = `${produto.codigo} - ${produto.nome} · Fornecedor: ${produto.fornecedor || 'Não informado'}`;
     botao.addEventListener('click', () => {
       cancelarBusca();
-      input.value = texto;
+      input.value = `${produto.codigo} - ${produto.nome}`;
+      input.dataset.fornecedor = produto.fornecedor || 'Não informado';
       lista.replaceChildren();
-      aoEscolher();
+      aoEscolher(produto);
     });
     return botao;
   }
@@ -48,6 +49,7 @@ export function ligarBusca(input, lista, aoEscolher) {
 
   input.addEventListener('input', () => {
     cancelarBusca();
+    delete input.dataset.fornecedor;
     const termo = input.value.trim();
     if (termo.length < 2) return lista.replaceChildren();
     // Espera a pessoa parar de digitar, para não fazer um pedido a cada letra.

@@ -6,7 +6,15 @@ const campos = () => Array.from($('products').querySelectorAll('input'));
 
 export const valoresDigitados = () => campos().map((campo) => campo.value);
 
-export const produtosPreenchidos = () => valoresDigitados().map((v) => v.trim()).filter(Boolean);
+export const produtosPreenchidos = () => campos().map((campo) => ({
+  nome: campo.value.trim(),
+  fornecedor: campo.dataset.fornecedor || 'Não informado',
+})).filter((produto) => produto.nome);
+
+export const valoresComFornecedor = () => campos().map((campo) => ({
+  nome: campo.value,
+  fornecedor: campo.dataset.fornecedor || '',
+}));
 
 export const focarPrimeiroProduto = () => campos()[0].focus();
 
@@ -25,12 +33,23 @@ export function adicionarProduto(aoMudar, valor = '') {
   const linha = $('modelo-produto').content.firstElementChild.cloneNode(true);
   const input = linha.querySelector('input');
   input.value = valor;
+  const fornecedor = linha.querySelector('.supplier');
+  if (valor && typeof valor === 'object') {
+    input.value = valor.nome || '';
+    input.dataset.fornecedor = valor.fornecedor || '';
+    fornecedor.textContent = valor.fornecedor ? `Fornecedor: ${valor.fornecedor}` : '';
+  }
   linha.querySelector('.remove').addEventListener('click', () => {
     linha.remove();
     if (!campos().length) adicionarProduto(aoMudar);
     aoMudar();
   });
-  ligarBusca(input, linha.querySelector('.suggestions'), aoMudar);
+  ligarBusca(input, linha.querySelector('.suggestions'), (produto) => {
+    input.dataset.fornecedor = produto.fornecedor || 'Não informado';
+    fornecedor.textContent = `Fornecedor: ${input.dataset.fornecedor}`;
+    aoMudar();
+  });
+  input.addEventListener('input', () => { fornecedor.textContent = ''; });
   $('products').append(linha);
   atualizarLista();
   return input;
