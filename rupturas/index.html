@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#07474a">
+  <meta name="theme-color" content="#ffffff">
   <title>NovaMix | Controle de rupturas</title>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
@@ -15,37 +15,56 @@
   <script type="module" src="../js/rupturas/main.js"></script>
 </head>
 <body>
-  <main>
-    <a class="hub-back" href="../index.html">← Voltar ao Hub</a>
+  <header class="topo">
+    <div class="topo-dentro">
+      <svg class="logo" viewBox="0 0 126 68" role="img" aria-label="NovaMix" fill="none" stroke-width="13" stroke-linecap="round">
+        <path d="M8 60V32a20 20 0 0 1 40 0v28" stroke="var(--orange)"/>
+        <path d="M62 60V30a14 14 0 0 1 28 0v30M90 30a14 14 0 0 1 28 0v30" stroke="currentColor"/>
+      </svg>
+      <span class="topo-nome">Controle de rupturas</span>
+      <a class="link" href="../index.html">← Hub</a>
+    </div>
+  </header>
 
-    <div class="card">
-      <div class="logo-wrap">
-        <img src="../assets/img/logo-novamix.png" alt="NovaMix">
-      </div>
+  <main>
+    <div class="titulo">
       <h1 class="hero-title">Controle de rupturas</h1>
       <p class="hero-sub">NovaMix · Controle operacional</p>
+    </div>
 
-      <section class="section" id="menu">
-        <h2>Selecione a lista</h2>
-        <button class="module" type="button" data-category="Alimentos">
-          <span class="glyph">🍎</span>
-          <span>
-            <strong>Lista de Alimentos</strong>
-            <small>Preencher relatório de alimentos</small>
+    <section class="section" id="menu">
+      <h2>Selecione a lista</h2>
+      <div class="perfis">
+        <button class="perfil-btn" type="button" data-category="Alimentos">
+          <span class="perfil-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/>
+              <path d="M10 2c1 .5 2 2 2 5"/>
+            </svg>
           </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </button>
-        <button class="module" type="button" data-category="Não alimentos">
-          <span class="glyph">📦</span>
-          <span>
-            <strong>Lista de Não Alimentos</strong>
-            <small>Preencher relatório de não alimentos</small>
+          <span class="perfil-info">
+            <b>Lista de Alimentos</b>
+            <span class="desc">Preencher relatório de alimentos</span>
           </span>
-          <span class="arrow" aria-hidden="true">›</span>
         </button>
-      </section>
+        <button class="perfil-btn" type="button" data-category="Não alimentos">
+          <span class="perfil-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m7.5 4.27 9 5.15"/>
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+              <path d="m3.3 7 8.7 5 8.7-5"/>
+              <path d="M12 22V12"/>
+            </svg>
+          </span>
+          <span class="perfil-info">
+            <b>Lista de Não Alimentos</b>
+            <span class="desc">Preencher relatório de não alimentos</span>
+          </span>
+        </button>
+      </div>
+    </section>
 
-      <div id="workspace" hidden>
+    <div id="workspace" hidden>
         <button class="secondary" id="back" type="button">← Voltar para as listas</button>
 
         <form id="form">
@@ -99,7 +118,6 @@
           <p class="muted" id="message" role="status"></p>
         </section>
       </div>
-    </div>
 
     <footer>NovaMix · Controle de rupturas</footer>
   </main>
