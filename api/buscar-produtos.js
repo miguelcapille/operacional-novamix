@@ -2,10 +2,21 @@
 //   GET /api/buscar-produtos?q=arroz
 import { buscarProdutos } from './_catalogo.js';
 
+const HEADERS_CACHE = {
+  'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=240',
+  'X-Content-Type-Options': 'nosniff',
+};
+
 export async function GET(request) {
-  const termo = new URL(request.url).searchParams.get('q') ?? '';
+  let termo = '';
   try {
-    return Response.json(await buscarProdutos(termo));
+    termo = new URL(request.url).searchParams.get('q') ?? '';
+  } catch {
+    return Response.json({ erro: 'Requisição inválida.' }, { status: 400 });
+  }
+
+  try {
+    return Response.json(await buscarProdutos(termo), { headers: HEADERS_CACHE });
   } catch (erro) {
     console.error(erro); // aparece nos Logs do projeto, na Vercel
     return Response.json({ erro: 'Não foi possível buscar os produtos.' }, { status: 500 });

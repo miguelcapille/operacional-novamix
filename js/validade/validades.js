@@ -1,161 +1,228 @@
-import { $, hojeISO } from '../comum/utils.js';
-import { mostrarResultado, esconderResultado } from '../comum/resultado.js';
+import { $ } from '../comum/utils.js';
+import { dataBR, mascaraDataBR, isoDaBR } from '../comum/datas.js';
+import { iniciarResultado, mostrarResultado, esconderResultado } from '../comum/resultado.js';
 import { gerarPdfValidades } from './pdf.js';
-import { ligarCalendario, isoDaBR } from './calendario.js';
+import { ligarCalendario } from './calendario.js';
+import { carregarValidades, salvarValidades, classificarValidade, textoPrazo, urlImagemSegura } from './regras.js';
 
-const CHAVE = 'qualidade.validades';
 let registros = [];
 let modoRemocao = false;
 let idParaExcluir = null;
 let filtroOrdem = '';
+let timerRemocao;
 
-function diasParaISO(iso) {
-  const [ano, mes, dia] = iso.split('-').map(Number);
-  return Date.UTC(ano, mes - 1, dia) / 86400000;
-}
-function hojeDias() {
-  const hoje = new Date();
-  return Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) / 86400000;
-}
-function diasParaValidade(validade) { return diasParaISO(validade) - hojeDias(); }
-function classificacao(validade) {
-  const dias = diasParaValidade(validade);
-  if (dias <= 5) return 'red';
-  if (dias <= 10) return 'yellow';
-  return 'green';
-}
-function dataBR(iso) { return iso ? iso.split('-').reverse().join('/') : ''; }
-function formatarDataBR(valor) {
-  const digitos = valor.replace(/\D/g, '').slice(0, 8);
-  if (digitos.length <= 2) return digitos;
-  if (digitos.length <= 4) return `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
-  return `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
-}
-function carregar() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE) ?? '[]');
-    registros = Array.isArray(salvo) ? salvo : [];
-  } catch (erro) {
-    console.error('Não foi possível carregar os registros.', erro);
-  }
-}
-function salvar() {
-  try { localStorage.setItem(CHAVE, JSON.stringify(registros)); }
-  catch (erro) { console.error('Não foi possível salvar os registros.', erro); }
-}
 function filtrados() {
   const filtro = isoDaBR($('filtroData').value);
-  const itens = registros.filter((r) => !filtro || r.validade === filtro);
+  const itens = registros.filter((registro) => !filtro || registro.validade === filtro);
   itens.sort((a, b) => {
-    if (filtroOrdem === 'proximas') return a.validade.localeCompare(b.validade) || a.nome.localeCompare(b.nome);
-    if (filtroOrdem === 'distantes') return b.validade.localeCompare(a.validade) || a.nome.localeCompare(b.nome);
-    return a.validade.localeCompare(b.validade) || a.nome.localeCompare(b.nome);
+    const fator = filtroOrdem === 'distantes' ? -1 : 1;
+    return fator * a.validade.localeCompare(b.validade) || a.nome.localeCompare(b.nome);
   });
   return itens;
 }
+
+function criarCardRegistro(registro) {
+  const { dias, classe } = classificarValidade(registro.validade);
+  const card = document.createElement('div');
+  card.className = `registro ${classe}${modoRemocao ? ' modo-remocao' : ''}`;
+
+  const botaoExcluir = document.createElement('button');
+  botaoExcluir.type = 'button';
+  botaoExcluir.className = 'excluir-item';
+  botaoExcluir.dataset.excluir = registro.id;
+  botaoExcluir.setAttribute('aria-label', `Excluir ${registro.nome}`);
+  botaoExcluir.textContent = '×';
+
+  const info = document.createElement('div');
+  const titulo = document.createElement('strong');
+  titulo.textContent = registro.nome;
+  const linhaCodigo = document.createElement('small');
+  linhaCodigo.textContent = `Código ${registro.codigo} · Quantidade ${registro.quantidade}`;
+  const linhaValidade = document.createElement('small');
+  linhaValidade.textContent = `Validade: ${dataBR(registro.validade)} · ${textoPrazo(dias)}`;
+  info.append(titulo, linhaCodigo, linhaValidade);
+
+  const srcImagem = urlImagemSegura(registro.imagem);
+  let blocoImagem;
+  if (srcImagem) {
+    blocoImagem = document.createElement('button');
+    blocoImagem.type = 'button';
+    blocoImagem.className = 'produto-imagem';
+    blocoImagem.dataset.imagem = srcImagem;
+    blocoImagem.setAttribute('aria-label', `Ampliar imagem de ${registro.nome}`);
+    const img = document.createElement('img');
+    img.src = srcImagem;
+    img.alt = registro.nome;
+    img.loading = 'lazy';
+    blocoImagem.append(img);
+  } else {
+    blocoImagem = document.createElement('div');
+    blocoImagem.className = 'produto-imagem sem-imagem';
+    blocoImagem.setAttribute('aria-hidden', 'true');
+  }
+
+  const labelSelecao = document.createElement('label');
+  labelSelecao.className = `registro-selecao${modoRemocao ? ' visivel' : ''}`;
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = true;
+  checkbox.dataset.selecionar = registro.id;
+  checkbox.setAttribute('aria-label', `Selecionar ${registro.nome}`);
+  labelSelecao.append(checkbox);
+
+  card.append(botaoExcluir, info, blocoImagem, labelSelecao);
+  return card;
+}
+
 function renderizar() {
   const itens = filtrados();
   if (!itens.length) {
-    $('lista').innerHTML = '<div class="vazio">Nenhum registro encontrado.</div>';
+    const vazio = document.createElement('div');
+    vazio.className = 'vazio';
+    vazio.textContent = 'Nenhum registro encontrado.';
+    $('lista').replaceChildren(vazio);
     return;
   }
-  $('lista').replaceChildren(...itens.map((registro) => {
-    const classe = classificacao(registro.validade);
-    const dias = diasParaValidade(registro.validade);
-    const prazo = dias < 0 ? `${Math.abs(dias)} dia(s) vencido(s)` : dias === 0 ? 'Vence hoje' : `Vence em ${dias} dia(s)`;
-    const card = document.createElement('div');
-    card.className = `registro ${classe}${modoRemocao ? ' modo-remocao' : ''}`;
-    const imagem = registro.imagem
-      ? `<button type="button" class="produto-imagem" data-imagem="${registro.imagem}" aria-label="Ampliar imagem"><img src="${registro.imagem}" alt="${registro.nome}"></button>`
-      : '<div class="produto-imagem sem-imagem" aria-hidden="true"></div>';
-    card.innerHTML = `<button type="button" class="excluir-item" data-excluir="${registro.id}" aria-label="Excluir item">×</button>
-      <div><strong>${registro.nome}</strong><small>Código ${registro.codigo} · Quantidade ${registro.quantidade}</small><small>Validade: ${dataBR(registro.validade)} · ${prazo}</small></div>
-      ${imagem}
-      <label class="registro-selecao ${modoRemocao ? 'visivel' : ''}"><input type="checkbox" checked aria-label="Selecionar registro" data-selecionar="${registro.id}"></label>`;
-    return card;
-  }));
+  $('lista').replaceChildren(...itens.map(criarCardRegistro));
 }
 
+function atualizarBotoesRemocao() {
+  $('limpar').textContent = modoRemocao ? 'Excluir selecionados' : 'Remover tudo';
+  $('cancelarRemocao').hidden = !modoRemocao;
+}
+
+function fecharDropdown() {
+  $('filtroOpcoes').hidden = true;
+  $('filtroOrdem').setAttribute('aria-expanded', 'false');
+}
+
+function fecharImagem() {
+  const modal = $('imagemModal');
+  if (modal.open) modal.close();
+  $('imagemAmpliada').removeAttribute('src');
+}
+
+function mostrarAvisoRemocao(texto) {
+  clearTimeout(timerRemocao);
+  $('confirmacaoRemocaoTitulo').textContent = texto;
+  $('confirmacaoRemocao').hidden = false;
+  timerRemocao = setTimeout(() => {
+    $('confirmacaoRemocao').hidden = true;
+  }, 1800);
+}
+
+iniciarResultado();
+
 $('filtroData').addEventListener('input', (evento) => {
-  evento.target.value = formatarDataBR(evento.target.value);
+  evento.target.value = mascaraDataBR(evento.target.value);
   renderizar();
 });
 ligarCalendario($('filtroData'), $('abrirCalendario'), $('calendarioFiltro'));
+
 $('filtroOrdem').addEventListener('click', () => {
-  const opcoes = $('filtroOpcoes');
-  opcoes.hidden = !opcoes.hidden;
-  $('filtroOrdem').setAttribute('aria-expanded', !opcoes.hidden);
+  const abrir = $('filtroOpcoes').hidden;
+  $('filtroOpcoes').hidden = !abrir;
+  $('filtroOrdem').setAttribute('aria-expanded', String(abrir));
 });
 $('filtroOpcoes').addEventListener('click', (evento) => {
   const opcao = evento.target.closest('[data-ordem]');
   if (!opcao) return;
   filtroOrdem = opcao.dataset.ordem;
   $('filtroTexto').textContent = opcao.textContent;
-  $('filtroOpcoes').hidden = true;
-  $('filtroOrdem').setAttribute('aria-expanded', 'false');
+  $('filtroOpcoes').querySelectorAll('[role="option"]').forEach((item) => {
+    item.setAttribute('aria-selected', String(item === opcao));
+  });
+  fecharDropdown();
   renderizar();
 });
+document.addEventListener('click', (evento) => {
+  if (!$('dropdownFiltro').contains(evento.target)) fecharDropdown();
+});
+document.addEventListener('keydown', (evento) => {
+  if (evento.key === 'Escape' && !$('filtroOpcoes').hidden) fecharDropdown();
+});
+
 $('lista').addEventListener('click', (evento) => {
   const imagem = evento.target.closest('[data-imagem]');
   if (imagem) {
     $('imagemAmpliada').src = imagem.dataset.imagem;
-    $('imagemModal').hidden = false;
+    $('imagemModal').showModal();
     return;
   }
-  const idExcluir = evento.target.dataset.excluir;
-  if (idExcluir) {
-    idParaExcluir = idExcluir;
-    $('confirmacao').hidden = false;
+  const botaoExcluir = evento.target.closest('[data-excluir]');
+  if (botaoExcluir) {
+    idParaExcluir = botaoExcluir.dataset.excluir;
+    $('confirmacao').showModal();
   }
 });
-$('fecharImagem').addEventListener('click', () => {
-  $('imagemModal').hidden = true;
+
+$('fecharImagem').addEventListener('click', fecharImagem);
+$('imagemModal').addEventListener('click', (evento) => {
+  if (evento.target === $('imagemModal')) fecharImagem();
+});
+$('imagemModal').addEventListener('close', () => {
   $('imagemAmpliada').removeAttribute('src');
 });
-$('imagemModal').addEventListener('click', (evento) => {
-  if (evento.target === $('imagemModal')) {
-    $('imagemModal').hidden = true;
-    $('imagemAmpliada').removeAttribute('src');
-  }
-});
+
 $('cancelarExcluir').addEventListener('click', () => {
   idParaExcluir = null;
-  $('confirmacao').hidden = true;
+  $('confirmacao').close();
+});
+$('confirmacao').addEventListener('click', (evento) => {
+  if (evento.target === $('confirmacao')) {
+    idParaExcluir = null;
+    $('confirmacao').close();
+  }
 });
 $('confirmarExcluir').addEventListener('click', () => {
   if (!idParaExcluir) return;
   registros = registros.filter((registro) => registro.id !== idParaExcluir);
   idParaExcluir = null;
-  $('confirmacao').hidden = true;
-  salvar();
+  $('confirmacao').close();
+  salvarValidades(registros);
   renderizar();
   esconderResultado();
+});
+
+$('cancelarRemocao').addEventListener('click', () => {
+  modoRemocao = false;
+  atualizarBotoesRemocao();
+  renderizar();
 });
 $('limpar').addEventListener('click', () => {
   if (!modoRemocao) {
+    if (!registros.length) return;
     modoRemocao = true;
-    $('limpar').textContent = 'Excluir selecionados';
+    atualizarBotoesRemocao();
     renderizar();
     return;
   }
-  const selecionados = Array.from($('lista').querySelectorAll('[data-selecionar]:checked')).map((caixa) => caixa.dataset.selecionar);
-  registros = registros.filter((registro) => !selecionados.includes(registro.id));
-  salvar();
+  const selecionados = Array.from($('lista').querySelectorAll('[data-selecionar]:checked'))
+    .map((caixa) => caixa.dataset.selecionar);
   modoRemocao = false;
-  $('limpar').textContent = 'Remover tudo';
+  atualizarBotoesRemocao();
+  if (!selecionados.length) {
+    renderizar();
+    return;
+  }
+  const ids = new Set(selecionados);
+  registros = registros.filter((registro) => !ids.has(registro.id));
+  salvarValidades(registros);
   renderizar();
   esconderResultado();
-  $('confirmacaoRemocao').hidden = false;
-  setTimeout(() => {
-    $('confirmacaoRemocao').hidden = true;
-  }, 1800);
+  mostrarAvisoRemocao('Itens removidos com sucesso');
 });
+
 $('gerarPdf').addEventListener('click', () => {
   const itens = filtrados();
-  if (!itens.length) { alert('Não há registros para gerar o PDF.'); return; }
+  if (!itens.length) {
+    alert('Não há registros para gerar o PDF.');
+    return;
+  }
   const filtro = isoDaBR($('filtroData').value);
   mostrarResultado(`Validades-${filtro || 'todos'}.pdf`, () => gerarPdfValidades(itens));
 });
 
-carregar();
+registros = carregarValidades();
+atualizarBotoesRemocao();
 renderizar();

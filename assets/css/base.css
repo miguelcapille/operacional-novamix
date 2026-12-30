@@ -218,60 +218,12 @@ button.secondary { background: var(--soft); color: var(--text); }
 .perfis a:active,
 .perfis .perfil-btn:active { color: var(--teal); transform: none; }
 
-/* Compatibilidade para módulos secundários */
-.module {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-width: 0;
-  min-height: 74px;
-  margin: 0;
-  padding: 14px 2px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font-weight: 400;
-  text-align: left;
-  text-decoration: none;
-  transition: padding .22s var(--ease-out), color .16s;
-}
-.module + .module { border-top: 1px solid var(--line); }
-.module > span:nth-child(2) { min-width: 0; flex: 1; }
-.module strong { display: block; margin-bottom: 2px; color: inherit; font-size: 17px; font-weight: 600; line-height: 1.25; }
-.module small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.4; }
-.module .glyph {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--soft);
-  color: var(--teal);
-}
-.module .glyph svg { width: 22px; height: 22px; }
-.module .arrow {
-  flex: 0 0 auto;
-  width: 9px;
-  height: 9px;
-  margin-left: auto;
-  margin-right: 4px;
-  border: solid var(--teal);
-  border-width: 2px 2px 0 0;
-  color: transparent;
-  font-size: 0;
-  transform: rotate(45deg);
-}
-
 @media (hover: hover) {
   button:hover:not(:disabled) { background: var(--teal-dark); }
   button.secondary:hover:not(:disabled) { background: var(--soft-hover); }
   .topo .link:hover { text-decoration: underline; text-underline-offset: 4px; }
   .perfis a:hover,
   .perfis .perfil-btn:hover { background: none; color: var(--teal); padding-left: 8px; }
-  .module:hover:not(:disabled) { background: none; color: var(--teal); padding-left: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -281,7 +233,4 @@ button.secondary { background: var(--soft); color: var(--text); }
 @media (max-width: 560px) {
   .section { padding: 16px; border-radius: 18px; }
   .section h2 { font-size: 18px; }
-  .module { gap: 12px; min-height: 68px; }
-  .module strong { font-size: 16px; }
-  .module small { font-size: 13px; }
 }

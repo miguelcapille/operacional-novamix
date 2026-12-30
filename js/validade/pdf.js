@@ -1,23 +1,6 @@
 import { DocumentoPdf, CORES, MARGEM, LARGURA_UTIL, FIM_DA_PAGINA } from '../comum/pdf.js';
-
-function dataBR(iso) {
-  return iso.split('-').reverse().join('/');
-}
-
-function diasParaValidade(validade) {
-  const [ano, mes, dia] = validade.split('-').map(Number);
-  const validadeDias = Date.UTC(ano, mes - 1, dia) / 86400000;
-  const hoje = new Date();
-  const hojeDias = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) / 86400000;
-  return validadeDias - hojeDias;
-}
-
-function classificacao(validade) {
-  const dias = diasParaValidade(validade);
-  if (dias <= 5) return 'Vermelho';
-  if (dias <= 10) return 'Amarelo';
-  return 'Verde';
-}
+import { dataBR } from '../comum/datas.js';
+import { classificarValidade } from './regras.js';
 
 export function gerarPdfValidades(registros) {
   const pdf = new DocumentoPdf({
@@ -37,7 +20,8 @@ export function gerarPdfValidades(registros) {
     if (pdf.y + altura > FIM_DA_PAGINA) pdf.novaPagina();
     if (i % 2 === 1) pdf.retangulo(MARGEM, pdf.y, LARGURA_UTIL, altura, CORES.listra);
     linhas.forEach((linha, k) => pdf.texto(linha, MARGEM + 10, pdf.y + 18 + k * 15, 11));
-    pdf.texto(`Validade: ${dataBR(registro.validade)}  |  Quantidade: ${registro.quantidade}  |  ${classificacao(registro.validade)}`, MARGEM + 10, pdf.y + altura - 12, 9, CORES.cinza);
+    const { rotulo } = classificarValidade(registro.validade);
+    pdf.texto(`Validade: ${dataBR(registro.validade)}  |  Quantidade: ${registro.quantidade}  |  ${rotulo}`, MARGEM + 10, pdf.y + altura - 12, 9, CORES.cinza);
     pdf.y += altura;
     pdf.linha(pdf.y);
   });

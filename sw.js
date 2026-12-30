@@ -1,11 +1,13 @@
 // Service worker: permite abrir o app sem internet. Nunca guarda dados dos formulários.
-// Ao publicar uma versão nova, mude o nome do CACHE. Ao criar um arquivo, inclua em FILES.
-const CACHE = 'novamix-hub-v19-visual-ccn';
+// Ao publicar uma versão nova, mude o nome do CACHE. Ao criar ou remover um arquivo, ajuste FILES.
+const CACHE = 'novamix-hub-v20-refatoracao';
 const FILES = [
   './',
   './index.html',
   './checklist/index.html',
   './rupturas/index.html',
+  './validade/index.html',
+  './validade/validades.html',
   './manifest.webmanifest',
   './assets/css/public-sans.css',
   './assets/css/base.css',
@@ -14,11 +16,13 @@ const FILES = [
   './assets/css/checklist.css',
   './assets/css/rupturas.css',
   './assets/css/validade.css',
-  './assets/img/logo-novamix.png',
+  './assets/fonts/public-sans.woff2',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './js/inicio.js',
   './js/comum/utils.js',
+  './js/comum/datas.js',
+  './js/comum/busca-produtos.js',
   './js/comum/pdf.js',
   './js/comum/logo-pdf.js',
   './js/comum/resultado.js',
@@ -27,13 +31,10 @@ const FILES = [
   './js/checklist/pdf.js',
   './js/rupturas/main.js',
   './js/rupturas/lista.js',
-  './js/rupturas/busca.js',
   './js/rupturas/pdf.js',
-  './validade/index.html',
-  './validade/validades.html',
+  './js/validade/regras.js',
   './js/validade/main.js',
   './js/validade/validades.js',
-  './js/validade/busca.js',
   './js/validade/pdf.js',
   './js/validade/calendario.js',
 ];
@@ -55,7 +56,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
-  if (!FILES.some((f) => new URL(f, self.registration.scope).href === request.url)) return;
+  const url = new URL(request.url);
+  url.search = '';
+  if (!FILES.some((f) => new URL(f, self.registration.scope).href === url.href)) return;
 
   event.respondWith(
     fetch(request)

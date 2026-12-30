@@ -35,7 +35,10 @@
     <section class="section">
       <div class="filter-head">
         <h2>Filtros</h2>
-        <button id="limpar" class="secondary limpar" type="button">Remover tudo</button>
+        <div class="filter-actions">
+          <button id="cancelarRemocao" class="secondary limpar" type="button" hidden>Cancelar</button>
+          <button id="limpar" class="secondary limpar" type="button">Remover tudo</button>
+        </div>
       </div>
         <div class="field">
           <label for="filtroData">Validade exata</label>
@@ -53,8 +56,8 @@
               <span aria-hidden="true">⌄</span>
             </button>
             <div id="filtroOpcoes" class="dropdown-opcoes" role="listbox" hidden>
-              <button type="button" data-ordem="proximas">Mais próximas do vencimento</button>
-              <button type="button" data-ordem="distantes">Mais distantes do vencimento</button>
+              <button type="button" role="option" aria-selected="false" data-ordem="proximas">Mais próximas do vencimento</button>
+              <button type="button" role="option" aria-selected="false" data-ordem="distantes">Mais distantes do vencimento</button>
             </div>
           </div>
         </div>
@@ -63,34 +66,32 @@
           <span><i class="dot yellow"></i> 6 a 10 dias</span>
           <span><i class="dot green"></i> 11 dias ou mais</span>
         </div>
-        <div id="lista" class="lista-validades"></div>
+        <div id="lista" class="lista-validades" aria-live="polite"></div>
       </section>
 
       <section class="section pdf-section">
         <button id="gerarPdf" type="button">Gerar PDF da listagem</button>
       </section>
 
-      <div class="confirmacao" id="confirmacao" hidden>
-        <div class="confirmacao-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmacaoTitulo">
-          <h2 id="confirmacaoTitulo">Excluir item</h2>
-          <p>Você deseja excluir esse item?</p>
-          <div class="confirmacao-acoes">
-            <button id="confirmarExcluir" type="button">Sim</button>
-            <button id="cancelarExcluir" class="secondary" type="button">Não</button>
-          </div>
+      <dialog class="ccn-dialog" id="confirmacao" aria-labelledby="confirmacaoTitulo">
+        <h2 id="confirmacaoTitulo">Excluir item</h2>
+        <p>Você deseja excluir esse item?</p>
+        <div class="confirmacao-acoes">
+          <button id="confirmarExcluir" type="button">Sim</button>
+          <button id="cancelarExcluir" class="secondary" type="button">Não</button>
         </div>
-      </div>
+      </dialog>
 
-      <div class="confirmacao cadastro-confirmacao" id="confirmacaoRemocao" hidden>
-        <div class="confirmacao-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmacaoRemocaoTitulo">
+      <div class="confirmacao cadastro-confirmacao" id="confirmacaoRemocao" role="status" aria-live="polite" hidden>
+        <div class="confirmacao-dialog">
           <h2 id="confirmacaoRemocaoTitulo">Itens removidos com sucesso</h2>
         </div>
       </div>
 
-      <div class="imagem-modal" id="imagemModal" hidden>
+      <dialog class="imagem-modal" id="imagemModal" aria-label="Imagem ampliada do produto">
         <button id="fecharImagem" type="button" aria-label="Fechar imagem ampliada">×</button>
         <img id="imagemAmpliada" alt="Imagem ampliada do produto">
-      </div>
+      </dialog>
 
       <section class="section" id="result" hidden>
         <h2>PDF pronto</h2>

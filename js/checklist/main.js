@@ -1,16 +1,18 @@
-import { $, hojeISO, dataBR, paraNomeDeArquivo, textosPreenchidos } from '../comum/utils.js';
-import { mostrarResultado, esconderResultado } from '../comum/resultado.js';
+import { $, paraNomeDeArquivo, textosPreenchidos, lerStorage, gravarStorage } from '../comum/utils.js';
+import { hojeISO, dataBR } from '../comum/datas.js';
+import { iniciarResultado, mostrarResultado, esconderResultado } from '../comum/resultado.js';
 import { SECOES } from './perguntas.js';
 import { gerarPdfChecklist } from './pdf.js';
 
 const CHAVE_RASCUNHO = 'checklist.rascunho';
+const RESPOSTAS_VALIDAS = new Set(['Sim', 'Não']);
 const totalDePerguntas = SECOES.reduce((n, s) => n + s.perguntas.length, 0);
 const copiar = (idDoModelo) => $(idDoModelo).content.firstElementChild.cloneNode(true);
 
 function montarPergunta(pergunta, nome) {
   const bloco = copiar('modelo-pergunta');
   bloco.querySelector('legend').textContent = pergunta;
-  bloco.querySelectorAll('input').forEach((opcao) => (opcao.name = nome));
+  bloco.querySelectorAll('input').forEach((opcao) => { opcao.name = nome; });
   return bloco;
 }
 
@@ -47,38 +49,30 @@ function capturarRascunho() {
   };
 }
 
-function salvarRascunho() {
-  try {
-    localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(capturarRascunho()));
-  } catch (erro) {
-    console.error('Não foi possível salvar o rascunho do checklist.', erro);
-  }
-}
+const salvarRascunho = () => gravarStorage(CHAVE_RASCUNHO, capturarRascunho());
 
 function restaurarRascunho() {
-  try {
-    const rascunho = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? 'null');
-    if (!rascunho || typeof rascunho !== 'object') return;
-    $('loja').value = typeof rascunho.loja === 'string' ? rascunho.loja : '';
-    $('responsavel').value = typeof rascunho.responsavel === 'string' ? rascunho.responsavel : '';
-    $('data').value = typeof rascunho.data === 'string' && rascunho.data ? rascunho.data : hojeISO();
-    $('nivel').value = typeof rascunho.nivel === 'string' ? rascunho.nivel : '';
-    $('pendencias').value = typeof rascunho.pendencias === 'string' ? rascunho.pendencias : '';
-    $('assinatura').value = typeof rascunho.assinatura === 'string' ? rascunho.assinatura : '';
+  const rascunho = lerStorage(CHAVE_RASCUNHO, null);
+  if (!rascunho || typeof rascunho !== 'object') return;
+  $('loja').value = typeof rascunho.loja === 'string' ? rascunho.loja : '';
+  $('responsavel').value = typeof rascunho.responsavel === 'string' ? rascunho.responsavel : '';
+  $('data').value = typeof rascunho.data === 'string' && rascunho.data ? rascunho.data : hojeISO();
+  $('nivel').value = typeof rascunho.nivel === 'string' ? rascunho.nivel : '';
+  $('pendencias').value = typeof rascunho.pendencias === 'string' ? rascunho.pendencias : '';
+  $('assinatura').value = typeof rascunho.assinatura === 'string' ? rascunho.assinatura : '';
 
-    if (rascunho.respostas && typeof rascunho.respostas === 'object') {
-      Object.entries(rascunho.respostas).forEach(([nome, valor]) => {
-        const opcao = $('form').querySelector(`input[name="${nome}"][value="${valor}"]`);
-        if (opcao) opcao.checked = true;
-      });
-    }
-    if (Array.isArray(rascunho.observacoes)) {
-      rascunho.observacoes.forEach((texto, i) => {
-        if (typeof texto === 'string' && $(`obs${i}`)) $(`obs${i}`).value = texto;
-      });
-    }
-  } catch (erro) {
-    console.error('Não foi possível restaurar o rascunho do checklist.', erro);
+  if (rascunho.respostas && typeof rascunho.respostas === 'object') {
+    const form = $('form');
+    Object.entries(rascunho.respostas).forEach(([nome, valor]) => {
+      if (!RESPOSTAS_VALIDAS.has(valor) || !/^q\d+_\d+$/.test(nome)) return;
+      const opcao = form.querySelector(`input[name="${nome}"][value="${valor}"]`);
+      if (opcao) opcao.checked = true;
+    });
+  }
+  if (Array.isArray(rascunho.observacoes)) {
+    rascunho.observacoes.forEach((texto, i) => {
+      if (typeof texto === 'string' && $(`obs${i}`)) $(`obs${i}`).value = texto;
+    });
   }
 }
 
@@ -100,6 +94,7 @@ function lerFormulario() {
   };
 }
 
+iniciarResultado();
 $('sections').append(...SECOES.map(montarSecao));
 $('data').value = hojeISO();
 restaurarRascunho();
@@ -113,8 +108,8 @@ $('form').addEventListener('input', () => {
 $('form').addEventListener('change', salvarRascunho);
 window.addEventListener('pagehide', salvarRascunho);
 
-$('form').addEventListener('submit', (e) => {
-  e.preventDefault();
+$('form').addEventListener('submit', (evento) => {
+  evento.preventDefault();
   if (!textosPreenchidos('loja', 'responsavel', 'assinatura')) return;
   salvarRascunho();
   const dados = lerFormulario();

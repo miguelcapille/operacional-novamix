@@ -1,5 +1,4 @@
-// Produtos do CISS (somente leitura).
-import ibmdb from 'ibm_db';
+// Produtos do CISS (somente leitura) com cache stale-while-revalidate em memória.
 
 // O CISS grava os textos em Windows-1252 e o driver lê como UTF-8 (quebra os acentos),
 // por isso eles vêm em hexadecimal e são convertidos aqui.
@@ -19,29 +18,49 @@ const SQL = `
   GROUP BY PG.IDSUBPRODUTO, P.DESCRCOMPRODUTO, PG.SUBDESCRICAO, I.DSCODIMAGEM
   ORDER BY P.DESCRCOMPRODUTO, PG.SUBDESCRICAO`;
 
+const VALIDADE_MS = 5 * 60 * 1000;
+const LIMITE_RESULTADOS = 30;
 const decoder = new TextDecoder('windows-1252');
 const texto = (hex) => decoder.decode(Buffer.from(hex ?? '', 'hex'));
 
-// Sem acentos e em maiúsculas, para "acucar" encontrar "AÇUCAR".
-const normalizar = (valor) => valor.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
+// Sem acentos e em maiúsculas, para "acucar" encontrar "AÇÚCAR".
+export const normalizar = (valor) => String(valor ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
 
-// A lista fica na memória por 5 minutos, para o CISS não ser consultado a cada busca.
-const VALIDADE_MS = 5 * 60 * 1000;
-let catalogo;
+function urlImagemValida(valor) {
+  if (!valor) return null;
+  try {
+    const analisada = new URL(String(valor).trim());
+    return analisada.protocol === 'https:' || analisada.protocol === 'http:' ? analisada.href : null;
+  } catch {
+    return null;
+  }
+}
+
+let catalogoCache = null;
 let carregadoEm = 0;
+let carregamentoEmAndamento = null;
 
 async function carregarCatalogo() {
-  const conexao = await ibmdb.open(process.env.CISS_DATABASE_URL);
+  const urlBanco = process.env.CISS_DATABASE_URL;
+  if (!urlBanco) {
+    throw new Error('Variável de ambiente CISS_DATABASE_URL não configurada.');
+  }
+  const { default: ibmdb } = await import('ibm_db');
+  const conexao = await ibmdb.open(urlBanco);
   try {
     const linhas = await conexao.query(SQL);
     return linhas.map((l) => {
+      const codigo = String(l.CODIGO);
       const nome = `${texto(l.NOME)} ${texto(l.VARIACAO)}`.replace(/\s+/g, ' ').trim();
+      const nomeNormalizado = normalizar(nome);
       return {
         codigo: l.CODIGO,
+        codigoNormalizado: normalizar(codigo),
         nome,
+        nomeNormalizado,
         fornecedor: texto(l.FORNECEDOR).trim() || 'Não informado',
-        imagem: l.IMAGEM ? String(l.IMAGEM).trim() : null,
-        chave: normalizar(`${l.CODIGO} - ${nome}`),
+        imagem: urlImagemValida(l.IMAGEM),
+        chave: `${normalizar(codigo)} - ${nomeNormalizado}`,
       };
     });
   } finally {
@@ -49,27 +68,53 @@ async function carregarCatalogo() {
   }
 }
 
-function obterCatalogo() {
-  if (!catalogo || Date.now() - carregadoEm > VALIDADE_MS) {
-    carregadoEm = Date.now();
-    catalogo = carregarCatalogo().catch((erro) => {
-      catalogo = undefined; // tenta de novo na próxima busca
-      throw erro;
+function atualizarEmSegundoPlano() {
+  if (carregamentoEmAndamento) return carregamentoEmAndamento;
+  carregamentoEmAndamento = carregarCatalogo()
+    .then((novo) => {
+      catalogoCache = novo;
+      carregadoEm = Date.now();
+      return novo;
+    })
+    .finally(() => {
+      carregamentoEmAndamento = null;
     });
-  }
-  return catalogo;
+  return carregamentoEmAndamento;
 }
 
-// Todas as palavras digitadas precisam aparecer, em qualquer ordem.
-// Quem começa com o que foi digitado (o código exato, por exemplo) vem primeiro.
-export async function buscarProdutos(termo) {
+async function obterCatalogo() {
+  if (!catalogoCache) {
+    return atualizarEmSegundoPlano();
+  }
+  if (Date.now() - carregadoEm > VALIDADE_MS) {
+    // Revalida sem bloquear o usuário e mantém o cache anterior se o CISS oscilar.
+    atualizarEmSegundoPlano().catch((erro) => console.error('Falha ao atualizar catálogo:', erro));
+  }
+  return catalogoCache;
+}
+
+function pontuar(produto, busca) {
+  if (produto.codigoNormalizado === busca) return 3;
+  if (produto.codigoNormalizado.startsWith(busca) || produto.nomeNormalizado.startsWith(busca)) return 2;
+  if (produto.chave.startsWith(busca)) return 1;
+  return 0;
+}
+
+// Função pura para facilitar testes sem depender do banco.
+export function filtrarProdutos(catalogo, termo) {
   const busca = normalizar(termo).slice(0, 100);
   if (busca.length < 2) return [];
 
   const palavras = busca.split(/\s+/);
-  return (await obterCatalogo())
-    .filter((p) => palavras.every((palavra) => p.chave.includes(palavra)))
-    .sort((a, b) => b.chave.startsWith(busca) - a.chave.startsWith(busca))
-    .slice(0, 30)
+  return catalogo
+    .filter((produto) => palavras.every((palavra) => produto.chave.includes(palavra)))
+    .sort((a, b) => pontuar(b, busca) - pontuar(a, busca))
+    .slice(0, LIMITE_RESULTADOS)
     .map(({ codigo, nome, fornecedor, imagem }) => ({ codigo, nome, fornecedor, imagem }));
+}
+
+export async function buscarProdutos(termo) {
+  const busca = normalizar(termo).slice(0, 100);
+  if (busca.length < 2) return [];
+  return filtrarProdutos(await obterCatalogo(), busca);
 }

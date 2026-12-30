@@ -1,5 +1,6 @@
-import { $, hojeISO, dataBR, paraNomeDeArquivo, textosPreenchidos } from '../comum/utils.js';
-import { mostrarResultado, esconderResultado } from '../comum/resultado.js';
+import { $, paraNomeDeArquivo, textosPreenchidos, lerStorage, gravarStorage } from '../comum/utils.js';
+import { hojeISO, dataBR } from '../comum/datas.js';
+import { iniciarResultado, mostrarResultado, esconderResultado } from '../comum/resultado.js';
 import { adicionarProduto, preencherLista, atualizarLista, valoresComFornecedor, produtosPreenchidos, focarPrimeiroProduto } from './lista.js';
 import { gerarPdfRupturas } from './pdf.js';
 
@@ -19,17 +20,11 @@ function rascunhoValido(rascunho) {
 }
 
 function restaurarRascunhos() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE_RASCUNHOS) ?? '{}');
-    if (!salvo || typeof salvo !== 'object' || Array.isArray(salvo)) {
-      throw new TypeError('Dados de rascunho inválidos.');
-    }
-    CATEGORIAS.forEach((nome) => {
-      if (rascunhoValido(salvo[nome])) rascunhos.set(nome, salvo[nome]);
-    });
-  } catch (erro) {
-    console.error('Não foi possível restaurar os rascunhos de rupturas.', erro);
-  }
+  const salvo = lerStorage(CHAVE_RASCUNHOS, {});
+  if (!salvo || typeof salvo !== 'object' || Array.isArray(salvo)) return;
+  CATEGORIAS.forEach((nome) => {
+    if (rascunhoValido(salvo[nome])) rascunhos.set(nome, salvo[nome]);
+  });
 }
 
 function capturarRascunho() {
@@ -44,11 +39,7 @@ function capturarRascunho() {
 function salvarRascunho() {
   if (!categoria) return;
   rascunhos.set(categoria, capturarRascunho());
-  try {
-    localStorage.setItem(CHAVE_RASCUNHOS, JSON.stringify(Object.fromEntries(rascunhos)));
-  } catch (erro) {
-    console.error('Não foi possível salvar os rascunhos de rupturas.', erro);
-  }
+  gravarStorage(CHAVE_RASCUNHOS, Object.fromEntries(rascunhos));
 }
 
 function aoMudar() {
@@ -81,8 +72,8 @@ function voltarAoMenu() {
   mostrarTela('menu');
 }
 
-function enviar(e) {
-  e.preventDefault();
+function enviar(evento) {
+  evento.preventDefault();
   if (!textosPreenchidos('responsavel')) return;
   const produtos = produtosPreenchidos();
   if (!produtos.length) {
@@ -101,6 +92,7 @@ function enviar(e) {
   mostrarResultado(nome, () => gerarPdfRupturas(dados));
 }
 
+iniciarResultado();
 document.querySelectorAll('[data-category]').forEach((botao) => {
   botao.addEventListener('click', () => abrirLista(botao.dataset.category));
 });

@@ -4,7 +4,8 @@
 !.env.example
 *.pem
 *.key
-produtos.js
+/dados/produtos.js
+
 # Arquivos do assistente de IA
 .claude/
 CLAUDE.md

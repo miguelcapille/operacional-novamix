@@ -7,6 +7,8 @@ export const MARGEM = 40;
 export const LARGURA_UTIL = LARGURA - 2 * MARGEM;
 export const FIM_DA_PAGINA = 790;
 const ALTURA = 842;
+const encoder = new TextEncoder();
+const tamanhoEmBytes = (texto) => encoder.encode(texto).byteLength;
 
 export const CORES = {
   verde: '0.00000 0.49020 0.50196',
@@ -28,7 +30,7 @@ const WINANSI = {
 };
 
 function paraHex(texto) {
-  return Array.from(String(texto).normalize('NFC'))
+  return Array.from(String(texto ?? '').normalize('NFC'))
     .map((letra) => {
       const codigo = letra.codePointAt(0);
       const winansi = WINANSI[letra] ?? (codigo >= 32 && codigo <= 255 ? codigo : '?'.charCodeAt(0));
@@ -82,7 +84,7 @@ export class DocumentoPdf {
     this.#medidor.font = `${tamanho}px Arial`;
     const cabe = (trecho) => this.#medidor.measureText(trecho).width <= larguraMaxima - 5;
     const linhas = [];
-    for (const paragrafo of String(texto).split(/\r?\n/)) {
+    for (const paragrafo of String(texto ?? '').split(/\r?\n/)) {
       let linha = '';
       for (const palavra of paragrafo.split(/\s+/).filter(Boolean)) {
         const comPalavra = linha ? `${linha} ${palavra}` : palavra;
@@ -123,35 +125,38 @@ export class DocumentoPdf {
     });
   }
 
-  // Finaliza o documento e devolve o arquivo. Chamar uma única vez.
+  // Finaliza o documento e devolve o Blob. Chamar uma única vez.
   gerar() {
     this.#escreverRodapes();
 
     const fonte = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     // Objetos do PDF: o índice é o número do objeto (0 não é usado, 2 é preenchido no fim).
-    const objetos = ['', '<< /Type /Catalog /Pages 2 0 R >>', '', fonte, fonte];
-    objetos.push(`<< /Type /XObject /Subtype /Image /Width 185 /Height 104 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length ${LOGO_PDF.length + 1} >>\nstream\n${LOGO_PDF}\nendstream`);
+    const objetos = ['', '<< /Type /Catalog /Pages 2 0 R >>', '', fonte];
+    objetos.push(`<< /Type /XObject /Subtype /Image /Width 185 /Height 104 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length ${tamanhoEmBytes(LOGO_PDF) + 1} >>\nstream\n${LOGO_PDF}\nendstream`);
 
     const paginas = [];
     for (const comandos of this.#paginas) {
       const numero = objetos.length;
       paginas.push(`${numero} 0 R`);
-      objetos.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${LARGURA} ${ALTURA}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Logo 5 0 R >> >> /Contents ${numero + 1} 0 R >>`);
+      objetos.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${LARGURA} ${ALTURA}] /Resources << /Font << /F1 3 0 R >> /XObject << /Logo 4 0 R >> >> /Contents ${numero + 1} 0 R >>`);
       const conteudo = `${comandos.join('\n')}\n`;
-      objetos.push(`<< /Length ${conteudo.length} >>\nstream\n${conteudo}endstream`);
+      objetos.push(`<< /Length ${tamanhoEmBytes(conteudo)} >>\nstream\n${conteudo}endstream`);
     }
     objetos[2] = `<< /Type /Pages /Count ${paginas.length} /Kids [${paginas.join(' ')}] >>`;
 
-    let pdf = '%PDF-1.4\n';
+    const partes = ['%PDF-1.4\n'];
+    let deslocamento = tamanhoEmBytes(partes[0]);
     const posicoes = [];
     for (let i = 1; i < objetos.length; i++) {
-      posicoes.push(pdf.length);
-      pdf += `${i} 0 obj\n${objetos[i]}\nendobj\n`;
+      posicoes.push(deslocamento);
+      const bloco = `${i} 0 obj\n${objetos[i]}\nendobj\n`;
+      partes.push(bloco);
+      deslocamento += tamanhoEmBytes(bloco);
     }
-    const inicioDoIndice = pdf.length;
+    const inicioDoIndice = deslocamento;
     const indice = posicoes.map((p) => `${String(p).padStart(10, '0')} 00000 n \n`).join('');
-    pdf += `xref\n0 ${objetos.length}\n0000000000 65535 f \n${indice}`;
-    pdf += `trailer\n<< /Size ${objetos.length} /Root 1 0 R >>\nstartxref\n${inicioDoIndice}\n%%EOF\n`;
-    return new Blob([pdf], { type: 'application/pdf' });
+    partes.push(`xref\n0 ${objetos.length}\n0000000000 65535 f \n${indice}`);
+    partes.push(`trailer\n<< /Size ${objetos.length} /Root 1 0 R >>\nstartxref\n${inicioDoIndice}\n%%EOF\n`);
+    return new Blob(partes, { type: 'application/pdf' });
   }
 }

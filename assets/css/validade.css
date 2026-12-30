@@ -126,6 +126,7 @@
   margin-bottom: 14px;
 }
 .filter-head h2 { margin: 0; }
+.filter-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .limpar {
   width: auto;
   min-height: 38px;
@@ -289,7 +290,20 @@
 .pdf-section { text-align: center; }
 .pdf-section button { width: min(360px, 100%); min-height: 48px; margin: 0 auto; font-size: 16px; }
 
-/* Modais no padrão .ccn-confirm do Pedido CCN */
+/* Modais nativos (<dialog>) no padrão .ccn-confirm do Pedido CCN */
+dialog.ccn-dialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 26px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 24px 70px #07282a4d;
+  text-align: left;
+}
+dialog.ccn-dialog::backdrop { background: #07282a80; }
+dialog.ccn-dialog h2 { margin: 0; color: var(--text); font-size: 20px; font-weight: 650; }
+dialog.ccn-dialog p { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .confirmacao {
   position: fixed;
   inset: 0;
@@ -298,38 +312,38 @@
   place-items: center;
   padding: 20px;
   background: #07282a80;
+  pointer-events: none;
 }
 .confirmacao[hidden] { display: none; }
 .confirmacao-dialog {
-  width: min(400px, 100%);
-  padding: 26px;
+  width: min(340px, 100%);
+  padding: 24px;
   background: var(--card);
   border-radius: 24px;
   box-shadow: 0 24px 70px #07282a4d;
-  text-align: left;
+  text-align: center;
 }
-.confirmacao-dialog h2 { margin: 0; color: var(--text); font-size: 20px; font-weight: 650; }
-.confirmacao-dialog p { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.confirmacao-dialog h2 { margin: 0; color: var(--text); font-size: 16px; font-weight: 650; }
 .confirmacao-acoes {
   display: flex;
   gap: 8px;
   margin-top: 22px;
 }
 .confirmacao-acoes button { flex: 1; min-height: 44px; font-size: 14px; }
-.cadastro-confirmacao .confirmacao-dialog { width: min(340px, 100%); padding: 24px; text-align: center; }
-.cadastro-confirmacao .confirmacao-dialog h2 { font-size: 16px; }
 
-.imagem-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: grid;
-  place-items: center;
+dialog.imagem-modal {
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
   padding: 20px;
-  background: #07282acc;
+  border: 0;
+  background: transparent;
 }
-.imagem-modal[hidden] { display: none; }
-.imagem-modal img {
+dialog.imagem-modal[open] { display: grid; place-items: center; }
+dialog.imagem-modal::backdrop { background: #07282acc; }
+dialog.imagem-modal img {
   width: min(520px, 86vw);
   height: min(68vh, 520px);
   object-fit: contain;
@@ -337,8 +351,8 @@
   background: var(--card);
   border-radius: 20px;
 }
-.imagem-modal button {
-  position: absolute;
+dialog.imagem-modal button {
+  position: fixed;
   top: max(16px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
   width: 44px;

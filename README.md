@@ -1,69 +1,78 @@
 # Operacional NovaMix
 
-App para celular (PWA) com dois formulários que geram PDF para enviar pelo WhatsApp:
+App para celular e computador (PWA) com acesso centralizado às rotinas operacionais das lojas NovaMix:
 
-- **Checklist de abertura** das lojas
-- **Controle de rupturas**, com busca de produtos por nome ou código
+- **Checklist de abertura** das lojas (gera PDF para WhatsApp)
+- **Controle de rupturas** com listas independentes de alimentos e não alimentos e busca no CISS (gera PDF para WhatsApp)
+- **Gestão de validade** com alertas por proximidade de vencimento, filtro por data e PDF da listagem
+- **Pedido CCN** (atalho para `https://pedidos-ccn.vercel.app`)
 
 São duas partes, publicadas juntas na Vercel:
 
-- **App** (front): HTML, CSS e JavaScript puros, sem etapa de build.
-- **Busca de produtos** (back), na pasta `api/`: uma função que consulta o CISS.
+- **App** (front): HTML, CSS e JavaScript puros (ES Modules), sem etapa de build.
+- **Busca de produtos** (back), na pasta `api/`: função serverless que consulta o CISS.
 
 ## Rodar no computador
 
-Com a busca de produtos: copie `.env.example` para `.env`, preencha a conexão do CISS e rode, na pasta do projeto (na primeira vez, a Vercel pede login):
+Com a busca de produtos: copie `.env.example` para `.env`, preencha `CISS_DATABASE_URL` e rode:
 
-```
+```bash
 npm install
 npx vercel dev
 ```
 
 Só as telas, sem a busca:
 
-```
+```bash
 python -m http.server 8765
 ```
 
-Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia módulos JavaScript fora de um servidor.
+Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia ES Modules fora de um servidor HTTP.
 
-## Pastas
+## Testes e verificação
 
+```bash
+npm run check   # valida a sintaxe de todos os arquivos .js
+npm test        # roda os testes unitários nativos do Node 24
 ```
-index.html               Tela inicial
-checklist/index.html     Página do checklist
-rupturas/index.html      Página das rupturas
-assets/css/              Estilos (base.css vale para todas; os outros, por página)
-assets/img, assets/icons Logo e ícones do app
-js/comum/                Código usado pelas duas páginas (PDF, compartilhar, utilidades)
-js/checklist/            Perguntas, tela e PDF do checklist
-js/rupturas/             Busca, lista de produtos, tela e PDF das rupturas
-js/inicio.js             Instalação do app
-sw.js                    Funcionamento sem internet
-api/                     Busca de produtos (buscar-produtos.js recebe, _catalogo.js consulta o CISS)
+
+## Estrutura de pastas
+
+```text
+index.html                 Tela inicial (split-screen no padrão Pedido CCN)
+checklist/index.html       Checklist de abertura
+rupturas/index.html        Controle de rupturas
+validade/index.html        Cadastro de validade
+validade/validades.html    Listagem e filtros de validade
+assets/css/                Estilos (base.css compartilhado; demais por tela)
+assets/fonts/              Public Sans (.woff2) e licença OFL
+assets/icons/              Ícones do PWA
+js/comum/                  Módulos compartilhados (utils, datas, busca, PDF, resultado)
+js/checklist/              Perguntas, tela e PDF do checklist
+js/rupturas/               Lista de produtos, tela e PDF das rupturas
+js/validade/               Regras, calendário, telas e PDF de validade
+js/inicio.js               Instalação do app e registro do service worker
+api/                       Busca de produtos no CISS (_catalogo.js e buscar-produtos.js)
+tests/                     Testes unitários (node --test)
+sw.js                      Funcionamento offline (PWA)
 ```
 
 ## Busca de produtos
 
-O app chama `/api/buscar-produtos?q=arroz`, e a função consulta o CISS. Um produto novo aparece na busca em até 5 minutos.
-
-`dados/produtos.js`, `ferramentas/` e `Atualizar produtos.bat` eram da lista fixa antiga e não são mais usados pelo app.
+O app consulta `/api/buscar-produtos?q=arroz` (com debounce de `300ms` e `AbortController`). A API mantém o catálogo em memória com revalidação em segundo plano (*stale-while-revalidate*) a cada 5 minutos e cabeçalho HTTP `Cache-Control` na Vercel.
 
 ## Tarefas comuns
 
-**Mudar as perguntas do checklist:** edite `js/checklist/perguntas.js`. Se a quantidade mudar, ajuste o texto "0 de 25 itens respondidos" em `checklist/index.html`.
-
-**Publicar uma versão nova:** mude o nome do `CACHE` em `sw.js`. Arquivo novo também precisa entrar na lista `FILES`.
+- **Mudar perguntas do checklist:** edite `js/checklist/perguntas.js`. O total no contador é calculado automaticamente.
+- **Publicar uma versão nova:** atualize o nome de `CACHE` em `sw.js`. Qualquer arquivo novo ou removido também precisa ser refletido em `FILES`.
 
 ## Publicação
 
-Na Vercel: Application Preset *Other*, Root Directory `./`, sem comando de build no painel. O `vercel.json` já define um, que copia para a pasta `lib` as bibliotecas que a Vercel não traz (sem elas a busca dá erro 500).
+Na Vercel: Application Preset *Other*, Root Directory `./`, sem comando de build no painel (o `vercel.json` já define o build das libs do `ibm_db` e os cabeçalhos de segurança).
 
-Em Settings > Environment Variables, crie `CISS_DATABASE_URL` com a conexão do CISS. Depois de publicar, teste `/api/buscar-produtos?q=acucar` no endereço do site. Se der erro, o motivo aparece em Logs, no painel da Vercel.
-
-No iPhone, use Compartilhar > Adicionar à Tela de Início. No Android, use o Chrome.
+Configure `CISS_DATABASE_URL` em **Settings > Environment Variables**. Depois de publicar, teste `/api/buscar-produtos?q=acucar`.
 
 ## Privacidade
 
-- O que é preenchido fica no aparelho: os rascunhos do checklist e das rupturas são mantidos no armazenamento local do navegador. Só o texto digitado na busca de produtos vai para o servidor.
-- O link publicado **não tem senha**. Qualquer pessoa com o endereço abre o app e vê os códigos e nomes dos produtos.
+- Os rascunhos do checklist, das rupturas e os registros de validade ficam apenas no `localStorage` do aparelho. Apenas o texto digitado na busca de produtos é enviado ao servidor.
+- O link publicado **não tem autenticação**. Qualquer pessoa com o endereço pode acessar o app e consultar códigos, nomes, fornecedores e URLs de imagem dos produtos.

@@ -2,14 +2,17 @@
 import { $ } from './utils.js';
 
 let arquivo = null;
+let iniciado = false;
 
 // Usado quando o formulário muda e o PDF gerado fica desatualizado.
 export function esconderResultado() {
   arquivo = null;
-  $('result').hidden = true;
+  const painel = $('result');
+  if (painel) painel.hidden = true;
 }
 
 export function mostrarResultado(nome, gerarPdf) {
+  iniciarResultado();
   try {
     arquivo = new File([gerarPdf()], nome, { type: 'application/pdf' });
   } catch (erro) {
@@ -32,7 +35,7 @@ function baixar() {
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 async function compartilhar() {
@@ -50,5 +53,12 @@ async function compartilhar() {
   $('message').textContent = 'Este navegador não compartilha arquivos diretamente. O PDF foi solicitado para download. Abra o WhatsApp, escolha o grupo ou contato e anexe o PDF como documento.';
 }
 
-$('download').addEventListener('click', baixar);
-$('share').addEventListener('click', compartilhar);
+export function iniciarResultado() {
+  if (iniciado) return;
+  const botaoDownload = $('download');
+  const botaoShare = $('share');
+  if (!botaoDownload || !botaoShare) return;
+  iniciado = true;
+  botaoDownload.addEventListener('click', baixar);
+  botaoShare.addEventListener('click', compartilhar);
+}

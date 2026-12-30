@@ -1,42 +1,39 @@
 import { $ } from '../comum/utils.js';
-import { ligarBusca } from './busca.js';
-import { ligarCalendario, isoDaBR } from './calendario.js';
+import { mascaraDataBR, isoDaBR } from '../comum/datas.js';
+import { ligarBusca } from '../comum/busca-produtos.js';
+import { ligarCalendario } from './calendario.js';
+import { carregarValidades, salvarValidades, urlImagemSegura } from './regras.js';
 
-const CHAVE = 'qualidade.validades';
 let produtoSelecionado = null;
+let timerConfirmacao;
 
-function carregar() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE) ?? '[]');
-    return Array.isArray(salvo) ? salvo : [];
-  } catch (erro) {
-    console.error('Não foi possível carregar os registros.', erro);
-    return [];
-  }
-}
-
-function salvar(registros) {
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(registros));
-  } catch (erro) {
-    console.error('Não foi possível salvar os registros.', erro);
-  }
-}
-
-function erro(mensagem) {
+function mostrarErro(mensagem) {
   $('erro').textContent = mensagem;
   $('erro').hidden = !mensagem;
 }
 
-ligarBusca($('produto'), $('sugestoes'), (produto) => {
-  produtoSelecionado = produto;
-  erro('');
-});
+function mostrarConfirmacao() {
+  clearTimeout(timerConfirmacao);
+  $('confirmacaoCadastro').hidden = false;
+  timerConfirmacao = setTimeout(() => {
+    $('confirmacaoCadastro').hidden = true;
+  }, 1800);
+}
+
+ligarBusca(
+  $('produto'),
+  $('sugestoes'),
+  (produto) => {
+    produtoSelecionado = produto;
+    mostrarErro('');
+  },
+  {
+    container: $('produto').closest('.product-field'),
+  },
+);
+
 $('validade').addEventListener('input', (evento) => {
-  const digitos=evento.target.value.replace(/\D/g,'').slice(0,8);
-  if(digitos.length<=2)evento.target.value=digitos;
-  else if(digitos.length<=4)evento.target.value=`${digitos.slice(0,2)}/${digitos.slice(2)}`;
-  else evento.target.value=`${digitos.slice(0,2)}/${digitos.slice(2,4)}/${digitos.slice(4)}`;
+  evento.target.value = mascaraDataBR(evento.target.value);
 });
 ligarCalendario($('validade'), $('abrirValidadeCalendario'), $('calendarioValidade'));
 $('produto').addEventListener('input', () => {
@@ -46,32 +43,32 @@ $('produto').addEventListener('input', () => {
 $('cadastro').addEventListener('submit', (evento) => {
   evento.preventDefault();
   if (!produtoSelecionado) {
-    erro('Selecione um produto na lista de sugestões.');
+    mostrarErro('Selecione um produto na lista de sugestões.');
     return;
   }
-  const validadeISO=isoDaBR($('validade').value);
+  const validadeISO = isoDaBR($('validade').value);
   if (!validadeISO) {
-    erro('Informe a validade.');
+    mostrarErro('Informe uma data de validade válida (dd/mm/aaaa).');
     return;
   }
   const quantidade = Number($('quantidade').value || 1);
-  const registros = carregar();
+  const registros = carregarValidades();
   registros.push({
     id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
     codigo: produtoSelecionado.codigo,
     nome: produtoSelecionado.nome,
-    imagem: produtoSelecionado.imagem || null,
+    imagem: urlImagemSegura(produtoSelecionado.imagem),
     validade: validadeISO,
     quantidade: quantidade > 0 ? Math.floor(quantidade) : 1,
   });
-  salvar(registros);
+  if (!salvarValidades(registros)) {
+    mostrarErro('Não foi possível salvar no aparelho. Libere espaço e tente novamente.');
+    return;
+  }
   produtoSelecionado = null;
   $('produto').value = '';
   $('validade').value = '';
   $('quantidade').value = '1';
-  erro('');
-  $('confirmacaoCadastro').hidden = false;
-  setTimeout(() => {
-    $('confirmacaoCadastro').hidden = true;
-  }, 1800);
+  mostrarErro('');
+  mostrarConfirmacao();
 });
