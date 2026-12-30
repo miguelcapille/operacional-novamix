@@ -3,8 +3,8 @@
   "short_name": "NovaMix",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#007d80",
-  "theme_color": "#007d80",
+  "background_color": "#07474a",
+  "theme_color": "#07474a",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",

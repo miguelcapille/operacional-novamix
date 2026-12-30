@@ -1,55 +1,67 @@
-/* Estilos comuns a todas as páginas. */
+/* Identidade NovaMix compartilhada entre as telas do Hub. */
 :root {
+  color-scheme: light;
   --orange: #f28b00;
-  --teal: #0e8b8d;
-  --teal-dark: #0b6e70;
-  --teal-deep: #087b7e;
-  --bg: #007d80;
+  --teal: #0b6e70;
+  --teal-dark: #07474a;
+  --bg: #f3f5f5;
   --card: #fff;
-  --text: #18333a;
-  --muted: #58707a;
-  --label: #24454b;
-  --line: #d7dfe2;
-  --success: #1e8e53;
-  --danger: #b64237;
-  font-family: Arial, system-ui, -apple-system, sans-serif;
+  --text: #10211f;
+  --muted: #566664;
+  --label: #344744;
+  --line: #dfe5e4;
+  --soft: #e9efee;
+  --success: #1a7a4a;
+  --success-esc: #155b35;
+  --danger: #c02a1e;
+  --danger-esc: #8f2a20;
+  --danger-soft: #fae9e7;
+  --focus: rgb(11 110 112 / .18);
+  --shadow: 0 10px 30px rgb(16 33 31 / .07);
+  font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: inherit; }
-body { min-height: 100vh; }
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--bg); color: var(--text); font-family: inherit; -webkit-font-smoothing: antialiased; }
 a, button, input, select, textarea { font: inherit; }
-button, input, select, textarea { min-height: 46px; }
-a:focus, button:focus, input:focus, select:focus, textarea:focus { outline: 3px solid rgba(14, 139, 141, .22); outline-offset: 2px; }
+button, input, select, textarea { min-height: 44px; }
+button { touch-action: manipulation; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 [hidden] { display: none !important; }
-footer { margin-top: 20px; text-align: center; color: #d7efef; font-size: 12px; }
+footer { margin-top: 20px; color: var(--muted); font-size: 13px; line-height: 1.55; text-align: center; }
 
-/* Cartão principal e títulos */
-.card { background: var(--card); border-radius: 24px; box-shadow: 0 10px 25px rgba(0, 0, 0, .10); }
-.logo-wrap img { height: auto; }
-.hero-title { margin: 0 0 8px; color: var(--teal-deep); font-size: clamp(26px, 3vw, 34px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
-.hero-sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; line-height: 1.5; }
-.section { margin: 14px 0; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
-.section h2 { margin: 0 0 14px; color: var(--teal-dark); font-size: 19px; font-weight: 800; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.logo-wrap img { display: block; width: 58px; height: auto; }
+.hero-title { margin: 0 0 8px; color: var(--text); font-size: clamp(28px, 4vw, 38px); font-weight: 650; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
+.hero-sub { margin: 0 0 20px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.section { margin: 14px 0; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.section h2 { margin: 0 0 14px; color: var(--teal-dark); font-size: 19px; font-weight: 650; line-height: 1.25; letter-spacing: -.015em; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
 
-/* Botões */
-button { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 13px 14px; border: 0; border-radius: 12px; background: var(--orange); color: #fff; font-weight: 800; cursor: pointer; }
-button.secondary { background: #e7eef0; color: var(--teal-dark); }
-
-/* Opção de menu (ícone, título, descrição e seta) */
-.module { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 90px; margin: 10px 0; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; color: inherit; font-weight: 400; text-align: left; text-decoration: none; }
-.module:hover { border-color: var(--teal); }
+button { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 0 18px; border: 0; border-radius: 999px; background: var(--teal); color: #fff; font-weight: 600; cursor: pointer; transition: background-color .16s, transform .16s; }
+button:active:not(:disabled) { transform: scale(.98); }
+button:disabled { background: var(--soft); color: var(--muted); cursor: default; }
+button.secondary { background: var(--soft); color: var(--teal-dark); }
+.module { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; min-height: 82px; margin: 10px 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: inherit; font-weight: 400; text-align: left; text-decoration: none; transition: border-color .16s, background-color .16s, transform .16s; }
 .module > span:nth-child(2) { min-width: 0; }
-.module strong { display: block; margin-bottom: 4px; color: var(--teal-dark); font-size: 17px; }
-.module small { display: block; color: var(--muted); font-weight: 400; line-height: 1.45; }
-.module .glyph { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: 14px; background: #e9f3f3; color: var(--teal-dark); }
-.module .arrow { margin-left: auto; color: #6f858b; font-size: 24px; }
+.module strong { display: block; margin-bottom: 4px; color: var(--teal-dark); font-size: 17px; font-weight: 650; }
+.module small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.45; }
+.module .glyph { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 14px; background: var(--soft); color: var(--teal); font-size: 22px; }
+.module .glyph svg { width: 25px; height: 25px; }
+.module .arrow { margin-left: auto; color: var(--teal); font-size: 24px; line-height: 1; }
+
+@media (hover: hover) {
+  button:hover:not(:disabled) { background: var(--teal-dark); }
+  button.secondary:hover:not(:disabled) { background: #dce5e4; }
+  .module:hover { transform: translateY(-1px); border-color: #b9cecb; background: #fbfcfc; }
+}
 
 @media (max-width: 560px) {
   .card { border-radius: 18px; }
-  .section { padding: 14px; }
-  .module { gap: 10px; padding: 14px; }
+  .section { padding: 16px; }
+  .module { gap: 11px; min-height: 74px; padding: 13px; }
   .module strong { font-size: 16px; }
-  .module .glyph { width: 44px; height: 44px; }
+  .module small { font-size: 13px; }
+  .module .glyph { flex-basis: 44px; width: 44px; height: 44px; }
 }

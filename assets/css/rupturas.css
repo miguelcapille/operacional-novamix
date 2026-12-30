@@ -1,22 +1,32 @@
-.category { display: inline-block; margin-bottom: 10px; padding: 8px 12px; background: #eaf4f4; border-radius: 999px; color: var(--teal-dark); font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-.summary { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 12px 14px; background: #eef4f5; border: 1px solid var(--line); border-radius: 12px; color: var(--teal-dark); font-weight: 700; }
-.error { margin-top: 10px; color: #9c2d23; font-size: 13px; }
+.category { display: inline-flex; align-items: center; min-height: 30px; margin-bottom: 10px; padding: 5px 11px; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; color: var(--teal-dark); font-size: 12px; font-weight: 600; }
+.summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; padding: 13px 15px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; color: var(--teal-dark); font-weight: 600; }
+.error { margin-top: 10px; color: var(--danger-esc); font-size: 13px; }
 
-/* Linha de produto: número, campo de busca e botão remover */
-.product { display: grid; grid-template-columns: 25px minmax(0, 1fr) 44px; align-items: center; gap: 10px; margin: 10px 0; }
-.product .num { min-width: 26px; color: var(--teal-dark); font-weight: 800; }
+/* Cada produto fica agrupado com sua busca e remoção. */
+.product { display: grid; grid-template-columns: 28px minmax(0, 1fr) 44px; align-items: center; gap: 9px; margin: 10px 0; padding: 9px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.product .num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--soft); color: var(--teal-dark); font-size: 13px; font-weight: 600; }
 .product input { min-width: 0; }
-.product .remove { width: 44px; min-width: 44px; min-height: 44px; padding: 0; background: #fbe7e5; border-radius: 12px; color: #9c2d23; font-size: 24px; line-height: 1; }
-.product .supplier { grid-column: 2 / 4; color: var(--muted); font-size: 12px; }
+.product .remove { width: 42px; min-width: 42px; min-height: 42px; padding: 0; background: var(--danger-soft); border-radius: 12px; color: var(--danger-esc); font-size: 22px; line-height: 1; }
+.product .supplier { grid-column: 2 / 4; padding: 0 4px 2px; color: var(--muted); font-size: 12px; }
 
-/* Sugestões da busca */
-.suggestions { grid-column: 1 / -1; max-height: 280px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+.suggestions { grid-column: 1 / -1; max-height: 280px; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 22px rgb(16 33 31 / .12); }
 .suggestions:empty { display: none; }
-.suggestions button { display: block; background: #fff; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--text); font-size: 14px; font-weight: 400; line-height: 1.35; text-align: left; }
-.suggestions button:hover { background: #eef4f5; }
+.suggestions button { display: block; min-height: 46px; padding: 10px 13px; background: var(--card); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--text); font-size: 14px; font-weight: 400; line-height: 1.4; text-align: left; }
+.suggestions button:last-child { border-bottom: 0; }
 .suggestions p { margin: 0; padding: 12px 14px; color: var(--muted); font-size: 13px; }
 
+@media (hover: hover) {
+  .product .remove:hover { background: #f5d9d6; }
+  .suggestions button:hover { background: #f7f9f8; }
+}
+
 @media (max-width: 560px) {
-  .product { gap: 6px; }
-  .product input { padding: 10px 8px; }
+  .product { grid-template-columns: 25px minmax(0, 1fr) 40px; gap: 6px; padding: 7px; }
+  .product .num { width: 25px; height: 25px; }
+  .product input { padding-inline: 10px; }
+  .product .remove { width: 40px; min-width: 40px; }
+}
+
+@media (hover: hover) {
+  button.module:hover:not(:disabled) { background: #d5e9e8; border-color: #b9cecb; color: var(--teal-dark); transform: translateY(-1px); }
 }
